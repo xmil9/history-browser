@@ -1,0 +1,294 @@
+import { GoogleGenAI } from '@google/genai';
+import {
+  CONTINENTS,
+  type ContinentHistory,
+  type ContinentId,
+  type HistoryEvent,
+  type HistorySearchResponse,
+} from './types';
+
+const MODEL_CANDIDATES = [
+  process.env.GEMINI_MODEL,
+  'gemini-helium',
+  'gemini-2.5-flash',
+  'gemini-3.8-flash',
+].filter((model, index, list): model is string => Boolean(model) && list.indexOf(model) === index);
+
+const MODEL_TIMEOUT_MS = 90_000;
+
+const RESPONSE_SCHEMA = {
+  type: 'object',
+  properties: {
+    continents: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: {
+            type: 'string',
+            enum: CONTINENTS.map((continent) => continent.id),
+          },
+          events: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                year: { type: 'integer' },
+                title: { type: 'string' },
+                summary: { type: 'string' },
+                location: { type: 'string' },
+              },
+              required: ['year', 'title', 'summary', 'location'],
+            },
+          },
+        },
+        required: ['id', 'events'],
+      },
+    },
+  },
+  required: ['continents'],
+};
+
+export function formatYear(year: number): string {
+  if (year < 0) {
+    return `${Math.abs(year)} BCE`;
+  }
+  return `${year} CE`;
+}
+
+export function formatPeriod(startYear: number, endYear: number): string {
+  if (startYear === endYear) {
+    return formatYear(startYear);
+  }
+  return `${formatYear(startYear)} – ${formatYear(endYear)}`;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function asString(value: unknown, fallback = ''): string {
+  return typeof value === 'string' ? value.trim() : fallback;
+}
+
+function asYear(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isInteger(value) && value !== 0) {
+    return value;
+  }
+  if (typeof value === 'string' && /^-?\d+$/.test(value.trim())) {
+    const year = Number(value.trim());
+    return year === 0 ? null : year;
+  }
+  return null;
+}
+
+function eventInPeriod(year: number, startYear: number, endYear: number): boolean {
+  return year >= startYear && year <= endYear;
+}
+
+export function sortEventsChronologically(events: HistoryEvent[]): HistoryEvent[] {
+  return [...events]
+    .sort((left, right) => left.year - right.year)
+    .map((event, index) => ({
+      ...event,
+      rank: index + 1,
+    }));
+}
+
+export function sortHistoryChronologically(
+  response: HistorySearchResponse,
+): HistorySearchResponse {
+  return {
+    ...response,
+    continents: response.continents.map((continent) => ({
+      ...continent,
+      events: sortEventsChronologically(continent.events),
+    })),
+  };
+}
+
+function normalizeEvents(
+  rawEvents: unknown,
+  startYear: number,
+  endYear: number,
+): HistoryEvent[] {
+  if (!Array.isArray(rawEvents)) {
+    return [];
+  }
+
+  const events: HistoryEvent[] = [];
+  for (const item of rawEvents) {
+    if (!isRecord(item)) {
+      continue;
+    }
+    const year = asYear(item.year);
+    const title = asString(item.title);
+    const summary = asString(item.summary);
+    const location = asString(item.location);
+    if (year === null || !title || !eventInPeriod(year, startYear, endYear)) {
+      continue;
+    }
+    events.push({
+      rank: events.length + 1,
+      year,
+      yearLabel: formatYear(year),
+      title,
+      summary: summary || title,
+      location: location || 'Unspecified',
+    });
+    if (events.length === 10) {
+      break;
+    }
+  }
+  return sortEventsChronologically(events);
+}
+
+function normalizeResponse(
+  payload: unknown,
+  startYear: number,
+  endYear: number,
+): HistorySearchResponse {
+  if (!isRecord(payload) || !Array.isArray(payload.continents)) {
+    throw new Error('Gemini returned an unexpected history payload.');
+  }
+
+  const byId = new Map<ContinentId, HistoryEvent[]>();
+  for (const item of payload.continents) {
+    if (!isRecord(item) || typeof item.id !== 'string') {
+      continue;
+    }
+    const continent = CONTINENTS.find((entry) => entry.id === item.id);
+    if (!continent) {
+      continue;
+    }
+    byId.set(continent.id, normalizeEvents(item.events, startYear, endYear));
+  }
+
+  const continents: ContinentHistory[] = CONTINENTS.map((continent) => ({
+    id: continent.id,
+    name: continent.name,
+    events: byId.get(continent.id) ?? [],
+  }));
+
+  const missing = continents.filter((continent) => continent.events.length < 10);
+  if (missing.length > 0) {
+    const names = missing.map((continent) => continent.name).join(', ');
+    throw new Error(`Gemini did not return 10 events for: ${names}.`);
+  }
+
+  return sortHistoryChronologically({
+    startYear,
+    endYear,
+    periodLabel: formatPeriod(startYear, endYear),
+    continents,
+  });
+}
+
+function buildPrompt(startYear: number, endYear: number): string {
+  const period = formatPeriod(startYear, endYear);
+  return [
+    `Identify the 10 most important historical events in each of these regions during ${period}:`,
+    'Europe, North America, South America, Asia, Africa, and Australia.',
+    'Use signed years: BCE years are negative (for example 44 BCE is -44) and CE years are positive.',
+    'Every event year must fall inside the requested period, inclusive.',
+    'Rank events from most important to least important for that region.',
+    'Prefer well-attested political, military, scientific, cultural, economic, and social turning points.',
+    'Keep titles concise and summaries to one or two factual sentences.',
+    'If a region has fewer famous events in a short period, still return the 10 most consequential events that occurred there in that period.',
+    'Return JSON only.',
+  ].join(' ');
+}
+
+function readableError(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  try {
+    const parsed = JSON.parse(raw) as { error?: { message?: string } };
+    if (parsed.error?.message) {
+      return parsed.error.message;
+    }
+  } catch {
+    // Keep the original message when it is not JSON.
+  }
+  return raw;
+}
+
+function isRetryable(message: string): boolean {
+  return /high demand|UNAVAILABLE|timeout|503|overloaded/i.test(message);
+}
+
+async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms / 1000}s.`)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) {
+      clearTimeout(timer);
+    }
+  }
+}
+
+async function generateWithModel(
+  ai: GoogleGenAI,
+  model: string,
+  startYear: number,
+  endYear: number,
+): Promise<HistorySearchResponse> {
+  const response = await withTimeout(
+    ai.models.generateContent({
+      model,
+      contents: buildPrompt(startYear, endYear),
+      config: {
+        responseMimeType: 'application/json',
+        responseJsonSchema: RESPONSE_SCHEMA,
+        temperature: 0.3,
+        abortSignal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
+      },
+    }),
+    MODEL_TIMEOUT_MS,
+    `Gemini model ${model}`,
+  );
+
+  const text = response.text?.trim();
+  if (!text) {
+    throw new Error(`Gemini model ${model} returned an empty response.`);
+  }
+
+  return normalizeResponse(JSON.parse(text) as unknown, startYear, endYear);
+}
+
+export async function collectHistory(
+  startYear: number,
+  endYear: number,
+): Promise<HistorySearchResponse> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is missing. Add it to the .env file.');
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
+  let lastError: Error | null = null;
+
+  for (const model of MODEL_CANDIDATES) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        return await generateWithModel(ai, model, startYear, endYear);
+      } catch (error) {
+        const message = readableError(error);
+        lastError = new Error(message);
+        console.warn(`Gemini model ${model} attempt ${attempt} failed: ${message}`);
+        if (attempt === 1 && isRetryable(message)) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          continue;
+        }
+        break;
+      }
+    }
+  }
+
+  throw lastError ?? new Error('Gemini request failed.');
+}

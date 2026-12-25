@@ -29,8 +29,12 @@ yarn-error.log
 !.vscode/mcp.json
 .history/*
 
+# Secrets
+.env
+
 # Miscellaneous
 /.angular/cache
+/dist-server
 .sass-cache/
 /connect.lock
 /coverage
