@@ -1,0 +1,62 @@
+<article class="timeline-card">
+  <header>
+    <h3>{{ continent().name }}</h3>
+    <span>{{ continent().events.length }} events</span>
+  </header>
+
+  <div
+    class="timeline"
+    [style.--lanes]="laneCount()"
+    role="group"
+    [attr.aria-label]="continent().name + ' timeline'"
+  >
+    <div class="axis"></div>
+    <span class="bound start">{{ startLabel() }}</span>
+    <span class="bound end">{{ endLabel() }}</span>
+
+    @for (marker of markers(); track marker.event.rank) {
+      <button
+        type="button"
+        class="marker"
+        [class.selected]="isSelected(marker.event)"
+        [style.left.%]="marker.left"
+        [style.--lane]="marker.lane"
+        (click)="select(marker.event)"
+        [attr.aria-pressed]="isSelected(marker.event)"
+        [attr.aria-label]="marker.event.yearLabel + ': ' + marker.event.title"
+        [attr.title]="marker.event.yearLabel + ' — ' + marker.event.title"
+      >
+        <span class="stem"></span>
+        <span class="dot"></span>
+      </button>
+    }
+  </div>
+
+  @if (selectedEvent(); as event) {
+    <section class="detail" aria-live="polite">
+      <p class="detail-meta">
+        <span>{{ event.yearLabel }}</span>
+        <span>{{ event.location }}</span>
+      </p>
+      <h4>{{ event.title }}</h4>
+      <p>{{ event.summary }}</p>
+    </section>
+  }
+
+  <ol>
+    @for (event of continent().events; track event.rank) {
+      <li>
+        <button
+          type="button"
+          class="event-row"
+          [class.selected]="isSelected(event)"
+          (click)="select(event)"
+        >
+          <span class="year">{{ event.yearLabel }}</span>
+          <span class="title">{{ event.title }}</span>
+          <span class="location">{{ event.location }}</span>
+        </button>
+      </li>
+    }
+  </ol>
+</article>

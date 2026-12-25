@@ -1,12 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ContinentTimeline } from './continent-timeline/continent-timeline';
 import { Era, HistorySearchResponse, PeriodPreset } from './models/history.models';
 import { HistoryService } from './services/history.service';
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule],
+  imports: [FormsModule, ContinentTimeline],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

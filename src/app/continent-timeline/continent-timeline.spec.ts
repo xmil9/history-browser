@@ -1,0 +1,49 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ContinentTimeline } from './continent-timeline';
+
+describe('ContinentTimeline', () => {
+  let fixture: ComponentFixture<ContinentTimeline>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ContinentTimeline],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ContinentTimeline);
+    fixture.componentRef.setInput('continent', {
+      id: 'europe',
+      name: 'Europe',
+      events: [
+        {
+          rank: 1,
+          year: 1914,
+          yearLabel: '1914 CE',
+          title: 'Outbreak of World War I',
+          summary: 'War begins in Europe.',
+          location: 'Europe',
+        },
+        {
+          rank: 2,
+          year: 1918,
+          yearLabel: '1918 CE',
+          title: 'Armistice',
+          summary: 'Fighting ends.',
+          location: 'France',
+        },
+      ],
+    });
+    fixture.componentRef.setInput('startYear', 1914);
+    fixture.componentRef.setInput('endYear', 1918);
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('should render a timeline marker for each event', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelectorAll('.marker').length).toBe(2);
+    expect(compiled.querySelector('h3')?.textContent).toContain('Europe');
+  });
+});
