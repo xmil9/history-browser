@@ -55,7 +55,7 @@ header span,
 
 .timeline {
   position: relative;
-  height: calc(2.35rem + (var(--lanes) - 1) * 0.65rem);
+  height: calc(2.35rem + (var(--lanes) - 1) * 0.85rem);
   margin: 0 0.55rem;
 }
 
@@ -84,9 +84,9 @@ header span,
 
 .marker {
   position: absolute;
-  bottom: 0.72rem;
+  bottom: calc(0.72rem + var(--lane) * 0.85rem);
   width: 1.2rem;
-  height: calc(0.95rem + var(--lane) * 0.65rem);
+  height: 0.95rem;
   padding: 0;
   border: 0;
   background: transparent;
@@ -98,11 +98,12 @@ header span,
 .stem {
   position: absolute;
   left: 50%;
-  bottom: 0.42rem;
+  top: 0.5rem;
   width: 2px;
-  height: calc(var(--lane) * 0.65rem);
+  height: calc(var(--lane) * 0.85rem);
   background: #8d6a32;
   transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .dot {

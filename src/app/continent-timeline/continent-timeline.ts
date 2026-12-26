@@ -33,28 +33,13 @@ export class ContinentTimeline {
     const span = Math.max(endYear - startYear, 1);
     const laneByYear = new Map<number, number>();
 
-    const yearCounts = new Map<number, number>();
-    for (const event of this.continent().events) {
-      yearCounts.set(event.year, (yearCounts.get(event.year) ?? 0) + 1);
-    }
-
     return this.continent().events.map((event) => {
       const lane = laneByYear.get(event.year) ?? 0;
       laneByYear.set(event.year, lane + 1);
       const rawLeft = ((event.year - startYear) / span) * 100;
-      const count = yearCounts.get(event.year) ?? 1;
-      let spread = 0;
-      if (count > 1 && event.year === startYear) {
-        spread = lane * 2.2;
-      } else if (count > 1 && event.year === endYear) {
-        spread = -lane * 2.2;
-      } else if (count > 1) {
-        spread = (lane - (count - 1) / 2) * 2.2;
-      }
-      const clamped = Math.min(96, Math.max(4, rawLeft));
       return {
         event,
-        left: Math.min(98, Math.max(2, clamped + spread)),
+        left: Math.min(96, Math.max(4, rawLeft)),
         lane,
       };
     });
