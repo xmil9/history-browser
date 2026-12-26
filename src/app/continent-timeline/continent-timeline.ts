@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { ContinentHistory, HistoryEvent } from '../models/history.models';
 
 interface TimelineMarker {
@@ -16,6 +16,9 @@ export class ContinentTimeline {
   readonly continent = input.required<ContinentHistory>();
   readonly startYear = input.required<number>();
   readonly endYear = input.required<number>();
+  readonly selectedRank = input<number | null>(null);
+  readonly eventSelected = output<HistoryEvent>();
+  readonly titleSelected = output<string>();
 
   protected readonly startLabel = computed(() => this.formatYear(this.startYear()));
   protected readonly endLabel = computed(() => this.formatYear(this.endYear()));

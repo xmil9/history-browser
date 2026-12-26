@@ -32,6 +32,20 @@ h3 {
   margin: 0;
 }
 
+.timeline-title {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.timeline-title:hover,
+.timeline-title:focus-visible {
+  color: #8d6a32;
+}
+
 header span,
 .bound,
 .tooltip-meta {
@@ -105,15 +119,26 @@ header span,
 
 .marker:hover,
 .marker:focus,
-.marker:focus-visible {
+.marker:focus-visible,
+.marker.selected {
   z-index: 20;
 }
 
 .marker:hover .dot,
 .marker:focus .dot,
-.marker:focus-visible .dot {
+.marker:focus-visible .dot,
+.marker.selected .dot {
   background: #8d6a32;
   transform: translateX(-50%) scale(1.18);
+}
+
+.marker.selected .dot {
+  box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.7);
+  transform: translateX(-50%) scale(1.32);
+}
+
+.marker.selected .stem {
+  background: #c6a15b;
 }
 
 .tooltip {

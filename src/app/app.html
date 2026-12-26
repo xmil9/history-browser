@@ -88,7 +88,7 @@
     <section class="results">
       <div class="results-heading">
         <h2>{{ data.periodLabel }}</h2>
-        <p>Ten leading events on each continent. Timelines sit on the left; every event is listed chronologically on the right. Hover a marker to read the event.</p>
+        <p>Ten leading events on each continent. Click a timeline title to show that continent’s list. Click an event on a timeline or in the list to highlight it in both places. Hover a marker to read the event.</p>
       </div>
 
       <div class="results-layout">
@@ -98,6 +98,9 @@
               [continent]="continent"
               [startYear]="data.startYear"
               [endYear]="data.endYear"
+              [selectedRank]="selectedRankFor(continent.id)"
+              (eventSelected)="selectTimelineEvent(continent.id, $event)"
+              (titleSelected)="showContinentList($event)"
             />
           }
         </div>
@@ -122,13 +125,21 @@
           <ol>
             @for (event of visibleEvents(); track event.continentId + '-' + event.year + '-' + event.title) {
               <li>
-                <div class="event-meta">
-                  <span>{{ event.yearLabel }}</span>
-                  <span>{{ event.continentName }}</span>
-                  <span>{{ event.location }}</span>
-                </div>
-                <strong>{{ event.title }}</strong>
-                <p>{{ event.summary }}</p>
+                <button
+                  type="button"
+                  class="event-item"
+                  [class.selected]="selectedEventKey() === eventKey(event.continentId, event.rank)"
+                  [attr.aria-pressed]="selectedEventKey() === eventKey(event.continentId, event.rank)"
+                  (click)="selectListEvent(event.continentId, event.rank)"
+                >
+                  <div class="event-meta">
+                    <span>{{ event.yearLabel }}</span>
+                    <span>{{ event.continentName }}</span>
+                    <span>{{ event.location }}</span>
+                  </div>
+                  <strong>{{ event.title }}</strong>
+                  <p>{{ event.summary }}</p>
+                </button>
               </li>
             }
           </ol>

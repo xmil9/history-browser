@@ -1,6 +1,15 @@
 <article class="timeline-card">
   <header>
-    <h3>{{ continent().name }}</h3>
+    <h3>
+      <button
+        type="button"
+        class="timeline-title"
+        [attr.aria-label]="'Show ' + continent().name + ' events'"
+        (click)="titleSelected.emit(continent().id)"
+      >
+        {{ continent().name }}
+      </button>
+    </h3>
     <span>{{ continent().events.length }} events</span>
   </header>
 
@@ -18,9 +27,12 @@
       <button
         type="button"
         class="marker"
+        [class.selected]="selectedRank() === marker.event.rank"
         [style.left.%]="marker.left"
         [style.--lane]="marker.lane"
         [attr.aria-label]="marker.event.yearLabel + ': ' + marker.event.title"
+        [attr.aria-pressed]="selectedRank() === marker.event.rank"
+        (click)="eventSelected.emit(marker.event)"
       >
         <span class="stem"></span>
         <span class="dot"></span>

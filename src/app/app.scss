@@ -192,8 +192,6 @@ button:disabled {
 }
 
 .event-list li {
-  display: grid;
-  gap: 0.2rem;
   padding-bottom: 0.65rem;
   border-bottom: 1px solid rgba(43, 36, 28, 0.1);
 }
@@ -201,6 +199,28 @@ button:disabled {
 .event-list li:last-child {
   padding-bottom: 0;
   border-bottom: 0;
+}
+
+.event-item {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.event-item:hover,
+.event-item:focus-visible {
+  background: rgba(198, 161, 91, 0.12);
+}
+
+.event-item.selected {
+  background: rgba(198, 161, 91, 0.28);
+  border-color: rgba(141, 106, 50, 0.55);
 }
 
 .event-meta {

@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ContinentTimeline } from './continent-timeline/continent-timeline';
-import { Era, HistorySearchResponse, PeriodPreset } from './models/history.models';
+import { Era, HistoryEvent, HistorySearchResponse, PeriodPreset } from './models/history.models';
 import { HistoryService } from './services/history.service';
 
 @Component({
@@ -22,6 +22,7 @@ export class App {
   protected readonly error = signal<string | null>(null);
   protected readonly result = signal<HistorySearchResponse | null>(null);
   protected readonly listFilter = signal('all');
+  protected readonly selectedEventKey = signal<string | null>(null);
   protected readonly allEvents = computed(() => {
     const data = this.result();
     if (!data) {
@@ -92,12 +93,64 @@ export class App {
       next: (response) => {
         this.result.set(this.sortChronologically(response));
         this.listFilter.set('all');
+        this.selectedEventKey.set(null);
         this.loading.set(false);
       },
       error: (err: unknown) => {
         this.loading.set(false);
         this.error.set(this.readError(err));
       },
+    });
+  }
+
+  protected eventKey(continentId: string, rank: number): string {
+    return `${continentId}:${rank}`;
+  }
+
+  protected selectedRankFor(continentId: string): number | null {
+    const key = this.selectedEventKey();
+    if (!key?.startsWith(`${continentId}:`)) {
+      return null;
+    }
+    const rank = Number(key.slice(continentId.length + 1));
+    return Number.isInteger(rank) ? rank : null;
+  }
+
+  protected showContinentList(continentId: string): void {
+    this.listFilter.set(continentId);
+  }
+
+  protected selectTimelineEvent(continentId: string, event: HistoryEvent): void {
+    this.selectEvent(continentId, event.rank);
+    if (this.listFilter() !== 'all' && this.listFilter() !== continentId) {
+      this.listFilter.set('all');
+    }
+    this.revealSelection('list');
+  }
+
+  protected selectListEvent(continentId: string, rank: number): void {
+    this.selectEvent(continentId, rank);
+    this.revealSelection('timeline');
+  }
+
+  private selectEvent(continentId: string, rank: number): void {
+    this.selectedEventKey.set(this.eventKey(continentId, rank));
+  }
+
+  private revealSelection(target: 'list' | 'timeline'): void {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const selector = target === 'list' ? '.event-list .event-item.selected' : '.marker.selected';
+        const element = document.querySelector(selector);
+        if (!element) {
+          return;
+        }
+        const rect = element.getBoundingClientRect();
+        const visible = rect.top >= 0 && rect.bottom <= window.innerHeight;
+        if (!visible) {
+          element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      });
     });
   }
 
