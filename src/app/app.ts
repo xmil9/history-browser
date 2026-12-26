@@ -21,6 +21,7 @@ export class App {
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly result = signal<HistorySearchResponse | null>(null);
+  protected readonly listFilter = signal('all');
   protected readonly allEvents = computed(() => {
     const data = this.result();
     if (!data) {
@@ -42,6 +43,18 @@ export class App {
           (continentOrder.get(left.continentId) ?? 0) - (continentOrder.get(right.continentId) ?? 0) ||
           left.title.localeCompare(right.title),
       );
+  });
+  protected readonly visibleEvents = computed(() => {
+    const filter = this.listFilter();
+    const events = this.allEvents();
+    return filter === 'all' ? events : events.filter((event) => event.continentId === filter);
+  });
+  protected readonly listTitle = computed(() => {
+    const filter = this.listFilter();
+    if (filter === 'all') {
+      return 'All events';
+    }
+    return this.result()?.continents.find((continent) => continent.id === filter)?.name ?? 'Events';
   });
 
   protected readonly presets: PeriodPreset[] = [
@@ -78,6 +91,7 @@ export class App {
     this.historyService.search(startYear, endYear).subscribe({
       next: (response) => {
         this.result.set(this.sortChronologically(response));
+        this.listFilter.set('all');
         this.loading.set(false);
       },
       error: (err: unknown) => {

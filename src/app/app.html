@@ -102,10 +102,25 @@
           }
         </div>
 
-        <aside class="panel event-list" aria-label="All events in chronological order">
-          <h3>All events</h3>
+        <aside class="panel event-list" [attr.aria-label]="listTitle() + ' in chronological order'">
+          <div class="event-list-header">
+            <h3>{{ listTitle() }}</h3>
+            <label>
+              Show
+              <select
+                name="listFilter"
+                [ngModel]="listFilter()"
+                (ngModelChange)="listFilter.set($event)"
+              >
+                <option value="all">All events</option>
+                @for (continent of data.continents; track continent.id) {
+                  <option [value]="continent.id">{{ continent.name }}</option>
+                }
+              </select>
+            </label>
+          </div>
           <ol>
-            @for (event of allEvents(); track event.continentId + '-' + event.year + '-' + event.title) {
+            @for (event of visibleEvents(); track event.continentId + '-' + event.year + '-' + event.title) {
               <li>
                 <div class="event-meta">
                   <span>{{ event.yearLabel }}</span>

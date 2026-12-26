@@ -164,8 +164,23 @@ button:disabled {
   padding: 0.85rem 1rem 1rem;
 }
 
+.event-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 0.75rem;
+}
+
 .event-list h3 {
   font-size: 1.05rem;
+}
+
+.event-list-header label {
+  min-width: 11rem;
+}
+
+.event-list-header select {
+  padding: 0.4rem 0.55rem;
 }
 
 .event-list ol {
