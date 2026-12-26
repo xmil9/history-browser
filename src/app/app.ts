@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ContinentTimeline } from './continent-timeline/continent-timeline';
 import { Era, HistorySearchResponse, PeriodPreset } from './models/history.models';
@@ -21,6 +21,28 @@ export class App {
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly result = signal<HistorySearchResponse | null>(null);
+  protected readonly allEvents = computed(() => {
+    const data = this.result();
+    if (!data) {
+      return [];
+    }
+
+    const continentOrder = new Map(data.continents.map((continent, index) => [continent.id, index]));
+    return data.continents
+      .flatMap((continent) =>
+        continent.events.map((event) => ({
+          ...event,
+          continentId: continent.id,
+          continentName: continent.name,
+        })),
+      )
+      .sort(
+        (left, right) =>
+          left.year - right.year ||
+          (continentOrder.get(left.continentId) ?? 0) - (continentOrder.get(right.continentId) ?? 0) ||
+          left.title.localeCompare(right.title),
+      );
+  });
 
   protected readonly presets: PeriodPreset[] = [
     { label: 'World War I', startYear: 1914, startEra: 'CE', endYear: 1918, endEra: 'CE' },

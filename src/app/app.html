@@ -88,17 +88,36 @@
     <section class="results">
       <div class="results-heading">
         <h2>{{ data.periodLabel }}</h2>
-        <p>Ten leading events on each continent, shown on a chronological timeline. Hover a marker to read the event.</p>
+        <p>Ten leading events on each continent. Timelines sit on the left; every event is listed chronologically on the right. Hover a marker to read the event.</p>
       </div>
 
-      <div class="continent-grid">
-        @for (continent of data.continents; track continent.id) {
-          <app-continent-timeline
-            [continent]="continent"
-            [startYear]="data.startYear"
-            [endYear]="data.endYear"
-          />
-        }
+      <div class="results-layout">
+        <div class="continent-grid">
+          @for (continent of data.continents; track continent.id) {
+            <app-continent-timeline
+              [continent]="continent"
+              [startYear]="data.startYear"
+              [endYear]="data.endYear"
+            />
+          }
+        </div>
+
+        <aside class="panel event-list" aria-label="All events in chronological order">
+          <h3>All events</h3>
+          <ol>
+            @for (event of allEvents(); track event.continentId + '-' + event.year + '-' + event.title) {
+              <li>
+                <div class="event-meta">
+                  <span>{{ event.yearLabel }}</span>
+                  <span>{{ event.continentName }}</span>
+                  <span>{{ event.location }}</span>
+                </div>
+                <strong>{{ event.title }}</strong>
+                <p>{{ event.summary }}</p>
+              </li>
+            }
+          </ol>
+        </aside>
       </div>
     </section>
   }
