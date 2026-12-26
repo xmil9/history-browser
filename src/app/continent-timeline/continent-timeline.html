@@ -18,45 +18,26 @@
       <button
         type="button"
         class="marker"
-        [class.selected]="isSelected(marker.event)"
         [style.left.%]="marker.left"
         [style.--lane]="marker.lane"
-        (click)="select(marker.event)"
-        [attr.aria-pressed]="isSelected(marker.event)"
         [attr.aria-label]="marker.event.yearLabel + ': ' + marker.event.title"
-        [attr.title]="marker.event.yearLabel + ' — ' + marker.event.title"
       >
         <span class="stem"></span>
         <span class="dot"></span>
+        <span
+          class="tooltip"
+          [class.align-start]="marker.left < 22"
+          [class.align-end]="marker.left > 78"
+          role="tooltip"
+        >
+          <span class="tooltip-meta">
+            <span>{{ marker.event.yearLabel }}</span>
+            <span>{{ marker.event.location }}</span>
+          </span>
+          <strong>{{ marker.event.title }}</strong>
+          <span class="tooltip-summary">{{ marker.event.summary }}</span>
+        </span>
       </button>
     }
   </div>
-
-  @if (selectedEvent(); as event) {
-    <section class="detail" aria-live="polite">
-      <p class="detail-meta">
-        <span>{{ event.yearLabel }}</span>
-        <span>{{ event.location }}</span>
-      </p>
-      <h4>{{ event.title }}</h4>
-      <p>{{ event.summary }}</p>
-    </section>
-  }
-
-  <ol>
-    @for (event of continent().events; track event.rank) {
-      <li>
-        <button
-          type="button"
-          class="event-row"
-          [class.selected]="isSelected(event)"
-          (click)="select(event)"
-        >
-          <span class="year">{{ event.yearLabel }}</span>
-          <span class="title">{{ event.title }}</span>
-          <span class="location">{{ event.location }}</span>
-        </button>
-      </li>
-    }
-  </ol>
 </article>

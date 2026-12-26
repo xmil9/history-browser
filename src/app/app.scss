@@ -132,11 +132,11 @@ button:disabled {
 }
 
 .results {
-  margin-top: 2rem;
+  margin-top: 1.25rem;
 }
 
 .results-heading {
-  margin-bottom: 1rem;
+  margin-bottom: 0.55rem;
   color: var(--paper);
 }
 
@@ -148,7 +148,7 @@ button:disabled {
 .continent-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1rem;
+  gap: 0.4rem;
 }
 
 @media (max-width: 860px) {

@@ -46,4 +46,12 @@ describe('ContinentTimeline', () => {
     expect(compiled.querySelectorAll('.marker').length).toBe(2);
     expect(compiled.querySelector('h3')?.textContent).toContain('Europe');
   });
+
+  it('should attach a tooltip to each timeline marker', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const tooltips = compiled.querySelectorAll('.tooltip');
+    expect(tooltips.length).toBe(2);
+    expect(tooltips[0]?.textContent).toContain('Outbreak of World War I');
+    expect(tooltips[0]?.textContent).toContain('War begins in Europe.');
+  });
 });
