@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { ContinentHistory, HistoryEvent } from '../models/history.models';
 
 interface TimelineMarker {
@@ -26,6 +26,22 @@ export class ContinentTimeline {
   protected readonly laneCount = computed(() =>
     Math.max(1, ...this.markers().map((marker) => marker.lane + 1)),
   );
+  protected readonly dismissedTooltipRank = signal<number | null>(null);
+
+  protected selectEvent(event: HistoryEvent, clickEvent: Event): void {
+    const marker = clickEvent.currentTarget;
+    if (marker instanceof HTMLElement) {
+      marker.blur();
+    }
+    this.dismissedTooltipRank.set(event.rank);
+    this.eventSelected.emit(event);
+  }
+
+  protected restoreTooltip(rank: number): void {
+    if (this.dismissedTooltipRank() === rank) {
+      this.dismissedTooltipRank.set(null);
+    }
+  }
 
   private buildMarkers(): TimelineMarker[] {
     const startYear = this.startYear();

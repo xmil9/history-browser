@@ -28,11 +28,13 @@
         type="button"
         class="marker"
         [class.selected]="selectedRank() === marker.event.rank"
+        [class.tooltip-dismissed]="dismissedTooltipRank() === marker.event.rank"
         [style.left.%]="marker.left"
         [style.--lane]="marker.lane"
         [attr.aria-label]="marker.event.yearLabel + ': ' + marker.event.title"
         [attr.aria-pressed]="selectedRank() === marker.event.rank"
-        (click)="eventSelected.emit(marker.event)"
+        (click)="selectEvent(marker.event, $event)"
+        (mouseleave)="restoreTooltip(marker.event.rank)"
       >
         <span class="stem"></span>
         <span class="dot"></span>

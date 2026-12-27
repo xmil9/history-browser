@@ -54,4 +54,19 @@ describe('ContinentTimeline', () => {
     expect(tooltips[0]?.textContent).toContain('Outbreak of World War I');
     expect(tooltips[0]?.textContent).toContain('War begins in Europe.');
   });
+
+  it('should dismiss a marker tooltip after the event is clicked', async () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const marker = compiled.querySelector('.marker') as HTMLButtonElement;
+
+    marker.click();
+    await fixture.whenStable();
+
+    expect(marker.classList.contains('tooltip-dismissed')).toBe(true);
+
+    marker.dispatchEvent(new Event('mouseleave'));
+    await fixture.whenStable();
+
+    expect(marker.classList.contains('tooltip-dismissed')).toBe(false);
+  });
 });

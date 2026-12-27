@@ -170,10 +170,16 @@ header span,
 }
 
 .marker:hover .tooltip,
-.marker:focus .tooltip,
 .marker:focus-visible .tooltip {
   display: grid;
   gap: 0.3rem;
+}
+
+.marker.tooltip-dismissed .tooltip,
+.marker.tooltip-dismissed:hover .tooltip,
+.marker.tooltip-dismissed:focus .tooltip,
+.marker.tooltip-dismissed:focus-visible .tooltip {
+  display: none;
 }
 
 .tooltip-meta {
