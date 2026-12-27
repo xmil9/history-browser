@@ -1,9 +1,19 @@
 :root {
-  --ink: #241c16;
-  --paper: #f6efe3;
-  --gold: #c6a15b;
-  --muted: #cbbba6;
-  --bg: #16120f;
+  --bg: #ffffff;
+  --paper: #fffcf4;
+  --paper-soft: #fffefa;
+  --paper-deep: #f3ebd6;
+  --ink: #283044;
+  --ink-deep: #1d2434;
+  --ink-muted: #5a6478;
+  --ink-soft: #6f788c;
+  --line: rgba(40, 48, 68, 0.16);
+  --line-strong: rgba(40, 48, 68, 0.28);
+  --accent: #3d4760;
+  --on-ink: #fffcf4;
+  --on-ink-muted: #ede4cc;
+  --error: #8b4a32;
+  --shadow: rgba(40, 48, 68, 0.12);
 }
 
 * {
@@ -18,8 +28,6 @@ body {
 
 body {
   font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
-  background:
-    radial-gradient(circle at top, rgba(198, 161, 91, 0.12), transparent 32%),
-    var(--bg);
-  color: var(--paper);
+  background: var(--bg);
+  color: var(--ink);
 }

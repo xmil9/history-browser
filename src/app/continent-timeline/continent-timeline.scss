@@ -13,8 +13,8 @@
   position: relative;
   background: var(--paper);
   color: var(--ink);
-  border: 1px solid rgba(176, 137, 62, 0.28);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+  border: 1px solid var(--paper-deep);
+  box-shadow: 0 10px 24px var(--shadow);
   padding: 0.4rem 0.9rem 0.3rem;
 }
 
@@ -43,13 +43,13 @@ h3 {
 
 .timeline-title:hover,
 .timeline-title:focus-visible {
-  color: #8d6a32;
+  color: var(--accent);
 }
 
 header span,
 .bound,
 .tooltip-meta {
-  color: #6d5b45;
+  color: var(--ink-muted);
   font-size: 0.82rem;
 }
 
@@ -65,7 +65,7 @@ header span,
   right: 0;
   bottom: 0.95rem;
   height: 2px;
-  background: linear-gradient(90deg, #8d6a32, #c6a15b 50%, #8d6a32);
+  background: linear-gradient(90deg, var(--ink), var(--ink-soft) 50%, var(--ink));
 }
 
 .bound {
@@ -101,7 +101,7 @@ header span,
   top: 0.5rem;
   width: 2px;
   height: calc(var(--lane) * 0.85rem);
-  background: #8d6a32;
+  background: var(--accent);
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -114,7 +114,7 @@ header span,
   height: 0.62rem;
   border-radius: 999px;
   background: var(--ink);
-  border: 2px solid #c6a15b;
+  border: 2px solid var(--ink-soft);
   transform: translateX(-50%);
 }
 
@@ -129,17 +129,17 @@ header span,
 .marker:focus .dot,
 .marker:focus-visible .dot,
 .marker.selected .dot {
-  background: #8d6a32;
+  background: var(--accent);
   transform: translateX(-50%) scale(1.18);
 }
 
 .marker.selected .dot {
-  box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.7);
+  box-shadow: 0 0 0 3px rgba(40, 48, 68, 0.28);
   transform: translateX(-50%) scale(1.32);
 }
 
 .marker.selected .stem {
-  background: #c6a15b;
+  background: var(--ink-soft);
 }
 
 .tooltip {
@@ -150,10 +150,10 @@ header span,
   z-index: 30;
   width: min(20rem, 70vw);
   padding: 0.7rem 0.8rem;
-  background: #241c16;
-  color: #f6efe3;
+  background: var(--ink-deep);
+  color: var(--on-ink);
   text-align: left;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 12px 28px var(--shadow);
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -180,7 +180,7 @@ header span,
   display: flex;
   flex-wrap: wrap;
   gap: 0.55rem;
-  color: #cbbba6;
+  color: var(--on-ink-muted);
 }
 
 .tooltip strong {
@@ -190,6 +190,6 @@ header span,
 
 .tooltip-summary {
   line-height: 1.45;
-  color: #f0e6d6;
+  color: var(--on-ink);
   font-size: 0.88rem;
 }
