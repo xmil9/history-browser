@@ -14,6 +14,62 @@
   --on-ink-muted: #ede4cc;
   --error: #8b4a32;
   --shadow: rgba(40, 48, 68, 0.12);
+
+  /* Continent colors */
+  --continent-europe: #2c5d86;
+  --continent-europe-mid: #6a93b5;
+  --continent-europe-soft: #e4eef5;
+  --continent-northAmerica: #9c4038;
+  --continent-northAmerica-mid: #c47b74;
+  --continent-northAmerica-soft: #f6e8e5;
+  --continent-southAmerica: #a34d72;
+  --continent-southAmerica-mid: #c9849e;
+  --continent-southAmerica-soft: #f6e6ee;
+  --continent-asia: #8a6d18;
+  --continent-asia-mid: #c4a84a;
+  --continent-asia-soft: #f5efd8;
+  --continent-africa: #2f6d4a;
+  --continent-africa-mid: #6a9a7c;
+  --continent-africa-soft: #e4efe8;
+  --continent-australia: #6d4b32;
+  --continent-australia-mid: #a07d62;
+  --continent-australia-soft: #efe6de;
+}
+
+[data-continent='europe'] {
+  --continent: var(--continent-europe);
+  --continent-mid: var(--continent-europe-mid);
+  --continent-soft: var(--continent-europe-soft);
+}
+
+[data-continent='northAmerica'] {
+  --continent: var(--continent-northAmerica);
+  --continent-mid: var(--continent-northAmerica-mid);
+  --continent-soft: var(--continent-northAmerica-soft);
+}
+
+[data-continent='southAmerica'] {
+  --continent: var(--continent-southAmerica);
+  --continent-mid: var(--continent-southAmerica-mid);
+  --continent-soft: var(--continent-southAmerica-soft);
+}
+
+[data-continent='asia'] {
+  --continent: var(--continent-asia);
+  --continent-mid: var(--continent-asia-mid);
+  --continent-soft: var(--continent-asia-soft);
+}
+
+[data-continent='africa'] {
+  --continent: var(--continent-africa);
+  --continent-mid: var(--continent-africa-mid);
+  --continent-soft: var(--continent-africa-soft);
+}
+
+[data-continent='australia'] {
+  --continent: var(--continent-australia);
+  --continent-mid: var(--continent-australia-mid);
+  --continent-soft: var(--continent-australia-soft);
 }
 
 * {

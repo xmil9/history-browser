@@ -45,6 +45,7 @@ describe('ContinentTimeline', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelectorAll('.marker').length).toBe(2);
     expect(compiled.querySelector('h3')?.textContent).toContain('Europe');
+    expect(compiled.querySelector('.timeline-card')?.getAttribute('data-continent')).toBe('europe');
   });
 
   it('should attach a tooltip to each timeline marker', () => {

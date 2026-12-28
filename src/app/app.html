@@ -105,7 +105,11 @@
           }
         </div>
 
-        <aside class="panel event-list" [attr.aria-label]="listTitle() + ' in chronological order'">
+        <aside
+          class="panel event-list"
+          [attr.data-continent]="listFilter() === 'all' ? null : listFilter()"
+          [attr.aria-label]="listTitle() + ' in chronological order'"
+        >
           <div class="event-list-header">
             <h3>{{ listTitle() }}</h3>
             <label>
@@ -128,13 +132,14 @@
                 <button
                   type="button"
                   class="event-item"
+                  [attr.data-continent]="event.continentId"
                   [class.selected]="selectedEventKey() === eventKey(event.continentId, event.rank)"
                   [attr.aria-pressed]="selectedEventKey() === eventKey(event.continentId, event.rank)"
                   (click)="selectListEvent(event.continentId, event.rank)"
                 >
                   <div class="event-meta">
                     <span>{{ event.yearLabel }}</span>
-                    <span>{{ event.continentName }}</span>
+                    <span class="continent-label">{{ event.continentName }}</span>
                     <span>{{ event.location }}</span>
                   </div>
                   <strong>{{ event.title }}</strong>

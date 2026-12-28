@@ -173,6 +173,7 @@ button:disabled {
 
 .event-list h3 {
   font-size: 1.05rem;
+  color: var(--continent, inherit);
 }
 
 .event-list-header label {
@@ -205,8 +206,9 @@ button:disabled {
   display: grid;
   gap: 0.2rem;
   width: 100%;
-  padding: 0.4rem 0.5rem;
+  padding: 0.4rem 0.5rem 0.4rem 0.65rem;
   border: 1px solid transparent;
+  border-left: 3px solid var(--continent, transparent);
   background: transparent;
   color: inherit;
   text-align: left;
@@ -215,12 +217,18 @@ button:disabled {
 
 .event-item:hover,
 .event-item:focus-visible {
-  background: var(--paper-soft);
+  background: var(--continent-soft, var(--paper-soft));
 }
 
 .event-item.selected {
-  background: var(--paper-deep);
-  border-color: var(--line-strong);
+  background: var(--continent-soft, var(--paper-deep));
+  border-color: var(--continent-mid, var(--line-strong));
+  border-left-color: var(--continent, var(--line-strong));
+}
+
+.continent-label {
+  color: var(--continent, var(--ink-muted));
+  font-weight: 600;
 }
 
 .event-meta {
