@@ -1,6 +1,7 @@
 :host {
   display: block;
   position: relative;
+  z-index: 1;
   width: 100%;
 }
 
@@ -126,11 +127,14 @@ header span,
   transform: translateX(-50%);
 }
 
-.marker:hover,
-.marker:focus,
-.marker:focus-visible,
 .marker.selected {
   z-index: 20;
+}
+
+.marker:hover,
+.marker:focus,
+.marker:focus-visible {
+  z-index: 40;
 }
 
 .marker:hover .dot,
