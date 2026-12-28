@@ -88,6 +88,9 @@ export class App {
 
     this.loading.set(true);
     this.error.set(null);
+    this.result.set(null);
+    this.listFilter.set('all');
+    this.selectedEventKey.set(null);
 
     this.historyService.search(startYear, endYear).subscribe({
       next: (response) => {
