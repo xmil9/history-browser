@@ -7,7 +7,7 @@ import { HistorySearchResponse } from '../models/history.models';
 export class HistoryService {
   private readonly http = inject(HttpClient);
 
-  search(startYear: number, endYear: number): Observable<HistorySearchResponse> {
-    return this.http.post<HistorySearchResponse>('/api/events', { startYear, endYear });
+  search(startYear: number, endYear: number, eventCount: number): Observable<HistorySearchResponse> {
+    return this.http.post<HistorySearchResponse>('/api/events', { startYear, endYear, eventCount });
   }
 }

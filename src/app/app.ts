@@ -2,7 +2,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ContinentTimeline } from './continent-timeline/continent-timeline';
-import { Era, HistoryEvent, HistorySearchResponse, PeriodPreset } from './models/history.models';
+import {
+  DEFAULT_EVENT_COUNT,
+  Era,
+  HistoryEvent,
+  HistorySearchResponse,
+  MAX_EVENT_COUNT,
+  MIN_EVENT_COUNT,
+  PeriodPreset,
+} from './models/history.models';
 import { HistoryService } from './services/history.service';
 
 @Component({
@@ -18,6 +26,9 @@ export class App {
   protected readonly startEra = signal<Era>('CE');
   protected readonly endYear = signal(1918);
   protected readonly endEra = signal<Era>('CE');
+  protected readonly eventCount = signal(DEFAULT_EVENT_COUNT);
+  protected readonly minEventCount = MIN_EVENT_COUNT;
+  protected readonly maxEventCount = MAX_EVENT_COUNT;
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly result = signal<HistorySearchResponse | null>(null);
@@ -86,13 +97,19 @@ export class App {
       return;
     }
 
+    const eventCount = this.eventCount();
+    if (!Number.isInteger(eventCount) || eventCount < MIN_EVENT_COUNT || eventCount > MAX_EVENT_COUNT) {
+      this.error.set(`Enter a whole number of events from ${MIN_EVENT_COUNT} to ${MAX_EVENT_COUNT}.`);
+      return;
+    }
+
     this.loading.set(true);
     this.error.set(null);
     this.result.set(null);
     this.listFilter.set('all');
     this.selectedEventKey.set(null);
 
-    this.historyService.search(startYear, endYear).subscribe({
+    this.historyService.search(startYear, endYear, eventCount).subscribe({
       next: (response) => {
         this.result.set(this.sortChronologically(response));
         this.listFilter.set('all');

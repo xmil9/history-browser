@@ -7,6 +7,7 @@ import { HistorySearchResponse } from './models/history.models';
 const sampleResponse: HistorySearchResponse = {
   startYear: 1914,
   endYear: 1918,
+  eventCount: 10,
   periodLabel: '1914 CE – 1918 CE',
   continents: [
     {
@@ -55,6 +56,52 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('History Browser');
   });
 
+  it('should let the user choose how many events to gather, up to 50', async () => {
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+
+    const input = compiled.querySelector('input[name="eventCount"]') as HTMLInputElement;
+    expect(input).toBeTruthy();
+    expect(input.value).toBe('10');
+    expect(input.min).toBe('1');
+    expect(input.max).toBe('50');
+    expect(compiled.textContent).toContain('Per continent, up to 50');
+
+    input.value = '5';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    const request = httpMock.expectOne('/api/events');
+    expect(request.request.body.eventCount).toBe(5);
+    request.flush({ ...sampleResponse, eventCount: 5 });
+    await fixture.whenStable();
+
+    expect(compiled.textContent).toContain('5 leading events on each continent');
+  });
+
+  it('should reject an event count above 50', async () => {
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+
+    const input = compiled.querySelector('input[name="eventCount"]') as HTMLInputElement;
+    input.value = '51';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    httpMock.expectNone('/api/events');
+    expect(compiled.querySelector('.status.error')?.textContent).toContain(
+      'Enter a whole number of events from 1 to 50.',
+    );
+  });
+
   it('should show a loading indicator and clear previous results while gathering events', async () => {
     const fixture = TestBed.createComponent(App);
     const compiled = fixture.nativeElement as HTMLElement;
@@ -62,7 +109,9 @@ describe('App', () => {
 
     compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
-    httpMock.expectOne('/api/events').flush(sampleResponse);
+    const firstRequest = httpMock.expectOne('/api/events');
+    expect(firstRequest.request.body.eventCount).toBe(10);
+    firstRequest.flush(sampleResponse);
     await fixture.whenStable();
 
     expect(compiled.querySelector('.results')).toBeTruthy();

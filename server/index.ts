@@ -2,7 +2,13 @@ import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
 import { collectHistory, formatPeriod, sortHistoryChronologically } from './gemini';
-import type { HistorySearchRequest, HistorySearchResponse } from './types';
+import {
+  DEFAULT_EVENT_COUNT,
+  MAX_EVENT_COUNT,
+  MIN_EVENT_COUNT,
+  type HistorySearchRequest,
+  type HistorySearchResponse,
+} from './types';
 
 const app = express();
 const port = Number(process.env.PORT ?? 3001);
@@ -22,6 +28,19 @@ function parseYear(value: unknown): number | null {
   return null;
 }
 
+function parseEventCount(value: unknown): number | null {
+  if (value === undefined || value === null || value === '') {
+    return DEFAULT_EVENT_COUNT;
+  }
+  if (typeof value === 'number' && Number.isInteger(value)) {
+    return value;
+  }
+  if (typeof value === 'string' && /^-?\d+$/.test(value.trim())) {
+    return Number(value.trim());
+  }
+  return null;
+}
+
 function parseRequest(body: unknown): HistorySearchRequest {
   if (typeof body !== 'object' || body === null) {
     throw new Error('Request body must be a JSON object.');
@@ -30,6 +49,7 @@ function parseRequest(body: unknown): HistorySearchRequest {
   const record = body as Record<string, unknown>;
   const startYear = parseYear(record.startYear);
   const endYear = parseYear(record.endYear);
+  const eventCount = parseEventCount(record.eventCount);
 
   if (startYear === null || endYear === null) {
     throw new Error('Enter whole start and end years. Use negative numbers for BCE.');
@@ -40,8 +60,11 @@ function parseRequest(body: unknown): HistorySearchRequest {
   if (startYear > endYear) {
     throw new Error('The start year must be earlier than or equal to the end year.');
   }
+  if (eventCount === null || eventCount < MIN_EVENT_COUNT || eventCount > MAX_EVENT_COUNT) {
+    throw new Error(`Enter a whole number of events from ${MIN_EVENT_COUNT} to ${MAX_EVENT_COUNT}.`);
+  }
 
-  return { startYear, endYear };
+  return { startYear, endYear, eventCount };
 }
 
 app.get('/api/health', (_req, res) => {
@@ -54,7 +77,7 @@ app.get('/api/health', (_req, res) => {
 app.post('/api/events', async (req, res) => {
   try {
     const request = parseRequest(req.body);
-    const cacheKey = `${request.startYear}:${request.endYear}`;
+    const cacheKey = `${request.startYear}:${request.endYear}:${request.eventCount}`;
     const cached = cache.get(cacheKey);
     if (cached) {
       res.json(sortHistoryChronologically(cached));
@@ -62,7 +85,7 @@ app.post('/api/events', async (req, res) => {
     }
 
     const result = sortHistoryChronologically(
-      await collectHistory(request.startYear, request.endYear),
+      await collectHistory(request.startYear, request.endYear, request.eventCount),
     );
     cache.set(cacheKey, result);
     res.json(result);

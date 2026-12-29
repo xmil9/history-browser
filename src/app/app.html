@@ -3,8 +3,8 @@
     <p class="eyebrow">Continental chronicle</p>
     <h1>History Browser</h1>
     <p class="lede">
-      Enter a time period and review the ten most important events in Europe, North America,
-      South America, Asia, Africa, and Australia.
+      Enter a time period and review the most important events in Europe, North America,
+      South America, Asia, Africa, and Australia. Choose how many events to gather for each continent.
     </p>
   </header>
 
@@ -62,6 +62,20 @@
         </label>
       </fieldset>
 
+      <label class="event-count">
+        Events
+        <input
+          type="number"
+          [min]="minEventCount"
+          [max]="maxEventCount"
+          name="eventCount"
+          [ngModel]="eventCount()"
+          (ngModelChange)="eventCount.set(+$event)"
+          required
+        />
+        <span class="field-hint">Per continent, up to {{ maxEventCount }}</span>
+      </label>
+
       <button type="submit" [disabled]="loading()">
         {{ loading() ? 'Gathering events…' : 'Find events' }}
       </button>
@@ -91,7 +105,7 @@
     <section class="results">
       <div class="results-heading">
         <h2>{{ data.periodLabel }}</h2>
-        <p>Ten leading events on each continent. Click a timeline title to show that continent’s list. Click an event on a timeline or in the list to highlight it in both places. Hover a marker to read the event.</p>
+        <p>{{ data.eventCount }} leading {{ data.eventCount === 1 ? 'event' : 'events' }} on each continent. Click a timeline title to show that continent’s list. Click an event on a timeline or in the list to highlight it in both places. Hover a marker to read the event.</p>
       </div>
 
       <div class="results-layout">

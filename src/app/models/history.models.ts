@@ -15,9 +15,14 @@ export interface ContinentHistory {
   events: HistoryEvent[];
 }
 
+export const DEFAULT_EVENT_COUNT = 10;
+export const MIN_EVENT_COUNT = 1;
+export const MAX_EVENT_COUNT = 50;
+
 export interface HistorySearchResponse {
   startYear: number;
   endYear: number;
+  eventCount: number;
   periodLabel: string;
   continents: ContinentHistory[];
 }

@@ -1,6 +1,6 @@
 # History Browser
 
-Search a time period and list the 10 most important events in Europe, North America, South America, Asia, Africa, and Australia.
+Search a time period and list the most important events in Europe, North America, South America, Asia, Africa, and Australia. You can choose how many events to gather for each continent, up to 50.
 
 The Angular frontend talks to a local API. The API reads `GEMINI_API_KEY` from `.env` and asks Gemini for the events.
 
@@ -32,4 +32,4 @@ Open [http://localhost:4200](http://localhost:4200).
 - `npm run start:api` — API server only
 - `npm run build` — production Angular build
 
-Years can be BCE or CE. The API stores the Gemini key on the server and never sends it to the browser.
+Years can be BCE or CE. Event count is per continent and must be between 1 and 50. The API stores the Gemini key on the server and never sends it to the browser.
