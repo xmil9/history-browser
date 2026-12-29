@@ -3,6 +3,8 @@ export type Era = 'BCE' | 'CE';
 export interface HistoryEvent {
   rank: number;
   year: number;
+  month: number | null;
+  day: number | null;
   yearLabel: string;
   title: string;
   summary: string;

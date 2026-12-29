@@ -36,7 +36,9 @@
         (click)="selectEvent(marker.event, $event)"
         (mouseleave)="restoreTooltip(marker.event.rank)"
       >
-        <span class="stem"></span>
+        @if (marker.lane > 0) {
+          <span class="stem"></span>
+        }
         <span class="dot"></span>
         <span
           class="tooltip"

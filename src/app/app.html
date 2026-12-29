@@ -158,7 +158,7 @@
             </label>
           </div>
           <ol>
-            @for (event of visibleEvents(); track event.continentId + '-' + event.year + '-' + event.title) {
+            @for (event of visibleEvents(); track event.continentId + '-' + event.year + '-' + event.month + '-' + event.day + '-' + event.title) {
               <li>
                 <button
                   type="button"

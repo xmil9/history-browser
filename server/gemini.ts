@@ -1,11 +1,20 @@
 import { GoogleGenAI } from '@google/genai';
 import {
+  asDay,
+  asMonth,
+  compareEventDates,
+  formatEventDate,
+  formatYear,
+} from './event-date';
+import {
   CONTINENTS,
   type ContinentHistory,
   type ContinentId,
   type HistoryEvent,
   type HistorySearchResponse,
 } from './types';
+
+export { formatYear } from './event-date';
 
 const MODEL_CANDIDATES = [
   process.env.GEMINI_MODEL,
@@ -34,6 +43,8 @@ const RESPONSE_SCHEMA = {
               type: 'object',
               properties: {
                 year: { type: 'integer' },
+                month: { type: ['integer', 'null'] },
+                day: { type: ['integer', 'null'] },
                 title: { type: 'string' },
                 summary: { type: 'string' },
                 location: { type: 'string' },
@@ -48,13 +59,6 @@ const RESPONSE_SCHEMA = {
   },
   required: ['continents'],
 };
-
-export function formatYear(year: number): string {
-  if (year < 0) {
-    return `${Math.abs(year)} BCE`;
-  }
-  return `${year} CE`;
-}
 
 export function formatPeriod(startYear: number, endYear: number): string {
   if (startYear === endYear) {
@@ -88,7 +92,7 @@ function eventInPeriod(year: number, startYear: number, endYear: number): boolea
 
 export function sortEventsChronologically(events: HistoryEvent[]): HistoryEvent[] {
   return [...events]
-    .sort((left, right) => left.year - right.year)
+    .sort((left, right) => compareEventDates(left, right) || left.title.localeCompare(right.title))
     .map((event, index) => ({
       ...event,
       rank: index + 1,
@@ -123,6 +127,8 @@ function normalizeEvents(
       continue;
     }
     const year = asYear(item.year);
+    const month = asMonth(item.month);
+    const day = asDay(item.day, month);
     const title = asString(item.title);
     const summary = asString(item.summary);
     const location = asString(item.location);
@@ -132,7 +138,9 @@ function normalizeEvents(
     events.push({
       rank: events.length + 1,
       year,
-      yearLabel: formatYear(year),
+      month,
+      day,
+      yearLabel: formatEventDate(year, month, day),
       title,
       summary: summary || title,
       location: location || 'Unspecified',
@@ -210,6 +218,11 @@ function buildPrompt(
     'Europe, North America, South America, Asia, Africa, and Australia.',
     'Use signed years: BCE years are negative (for example 44 BCE is -44) and CE years are positive.',
     'Every event year must fall inside the requested period, inclusive.',
+    'When the month is historically attested, include month as an integer from 1 to 12.',
+    'When the day is historically attested, include day as an integer from 1 to 31.',
+    'If only the month is known, include month and set day to null.',
+    'If the month is unknown, set month and day to null.',
+    'Do not invent a month or day.',
     'Rank events from most important to least important for that region.',
     'Prefer well-attested political, military, scientific, cultural, economic, and social turning points.',
     'Keep titles concise and summaries to one or two factual sentences.',

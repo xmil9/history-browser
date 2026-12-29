@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ContinentTimeline } from './continent-timeline/continent-timeline';
+import { compareEventDates } from './event-date';
 import {
   DEFAULT_EVENT_COUNT,
   Era,
@@ -53,7 +54,7 @@ export class App {
       )
       .sort(
         (left, right) =>
-          left.year - right.year ||
+          compareEventDates(left, right) ||
           (continentOrder.get(left.continentId) ?? 0) - (continentOrder.get(right.continentId) ?? 0) ||
           left.title.localeCompare(right.title),
       );
@@ -173,7 +174,9 @@ export class App {
       continents: response.continents.map((continent) => ({
         ...continent,
         events: [...continent.events]
-          .sort((left, right) => left.year - right.year)
+          .sort(
+            (left, right) => compareEventDates(left, right) || left.title.localeCompare(right.title),
+          )
           .map((event, index) => ({ ...event, rank: index + 1 })),
       })),
     };

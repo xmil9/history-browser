@@ -18,7 +18,9 @@ const sampleResponse: HistorySearchResponse = {
         {
           rank: 1,
           year: 1914,
-          yearLabel: '1914 CE',
+          month: 7,
+          day: 28,
+          yearLabel: 'July 28, 1914 CE',
           title: 'Outbreak of World War I',
           summary: 'War begins in Europe.',
           location: 'Europe',
@@ -169,5 +171,71 @@ describe('App', () => {
 
     expect(compiled.querySelector('.loading-indicator')).toBeNull();
     expect(compiled.querySelector('.results')).toBeTruthy();
+  });
+
+  it('should show month and day when available and sort the list by full date', async () => {
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+
+    compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    httpMock.expectOne('/api/events').flush({
+      ...sampleResponse,
+      continents: [
+        {
+          id: 'europe',
+          name: 'Europe',
+          events: [
+            {
+              rank: 1,
+              year: 1914,
+              month: 8,
+              day: 4,
+              yearLabel: 'August 4, 1914 CE',
+              title: 'Britain declares war',
+              summary: 'Britain enters the war.',
+              location: 'London',
+            },
+            {
+              rank: 2,
+              year: 1914,
+              month: 6,
+              day: 28,
+              yearLabel: 'June 28, 1914 CE',
+              title: 'Assassination of Archduke Franz Ferdinand',
+              summary: 'The archduke is assassinated in Sarajevo.',
+              location: 'Sarajevo',
+            },
+            {
+              rank: 3,
+              year: 1914,
+              month: null,
+              day: null,
+              yearLabel: '1914 CE',
+              title: 'Year-only event',
+              summary: 'Only the year is known.',
+              location: 'Europe',
+            },
+          ],
+        },
+      ],
+    });
+    await fixture.whenStable();
+
+    const titles = [...compiled.querySelectorAll('.event-item strong')].map(
+      (element) => element.textContent,
+    );
+    const dates = [...compiled.querySelectorAll('.event-meta span:first-child')].map(
+      (element) => element.textContent,
+    );
+
+    expect(titles).toEqual([
+      'Year-only event',
+      'Assassination of Archduke Franz Ferdinand',
+      'Britain declares war',
+    ]);
+    expect(dates).toEqual(['1914 CE', 'June 28, 1914 CE', 'August 4, 1914 CE']);
   });
 });

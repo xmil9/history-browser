@@ -1,4 +1,5 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { assignTimelineLanes, eventTimelinePercent } from '../event-date';
 import { ContinentHistory, HistoryEvent } from '../models/history.models';
 
 interface TimelineMarker {
@@ -46,19 +47,17 @@ export class ContinentTimeline {
   private buildMarkers(): TimelineMarker[] {
     const startYear = this.startYear();
     const endYear = this.endYear();
-    const span = Math.max(endYear - startYear, 1);
-    const laneByYear = new Map<number, number>();
+    const events = this.continent().events;
+    const positions = events.map((event) =>
+      Math.min(96, Math.max(4, eventTimelinePercent(event, startYear, endYear))),
+    );
+    const lanes = assignTimelineLanes(positions);
 
-    return this.continent().events.map((event) => {
-      const lane = laneByYear.get(event.year) ?? 0;
-      laneByYear.set(event.year, lane + 1);
-      const rawLeft = ((event.year - startYear) / span) * 100;
-      return {
-        event,
-        left: Math.min(96, Math.max(4, rawLeft)),
-        lane,
-      };
-    });
+    return events.map((event, index) => ({
+      event,
+      left: positions[index] ?? 4,
+      lane: lanes[index] ?? 0,
+    }));
   }
 
   private formatYear(year: number): string {

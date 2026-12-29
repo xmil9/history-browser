@@ -17,7 +17,9 @@ describe('ContinentTimeline', () => {
         {
           rank: 1,
           year: 1914,
-          yearLabel: '1914 CE',
+          month: 7,
+          day: 28,
+          yearLabel: 'July 28, 1914 CE',
           title: 'Outbreak of World War I',
           summary: 'War begins in Europe.',
           location: 'Europe',
@@ -25,7 +27,9 @@ describe('ContinentTimeline', () => {
         {
           rank: 2,
           year: 1918,
-          yearLabel: '1918 CE',
+          month: 11,
+          day: 11,
+          yearLabel: 'November 11, 1918 CE',
           title: 'Armistice',
           summary: 'Fighting ends.',
           location: 'France',
@@ -69,5 +73,48 @@ describe('ContinentTimeline', () => {
     await fixture.whenStable();
 
     expect(marker.classList.contains('tooltip-dismissed')).toBe(false);
+  });
+
+  it('should place same-year events by month and day and show the full date', async () => {
+    fixture.componentRef.setInput('continent', {
+      id: 'europe',
+      name: 'Europe',
+      events: [
+        {
+          rank: 1,
+          year: 1914,
+          month: 6,
+          day: 28,
+          yearLabel: 'June 28, 1914 CE',
+          title: 'Assassination of Archduke Franz Ferdinand',
+          summary: 'The archduke is assassinated in Sarajevo.',
+          location: 'Sarajevo',
+        },
+        {
+          rank: 2,
+          year: 1914,
+          month: 8,
+          day: 4,
+          yearLabel: 'August 4, 1914 CE',
+          title: 'Britain declares war',
+          summary: 'Britain enters the war.',
+          location: 'London',
+        },
+      ],
+    });
+    fixture.componentRef.setInput('startYear', 1914);
+    fixture.componentRef.setInput('endYear', 1914);
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const markers = [...compiled.querySelectorAll('.marker')] as HTMLElement[];
+    const firstLeft = Number.parseFloat(markers[0]?.style.left ?? '');
+    const secondLeft = Number.parseFloat(markers[1]?.style.left ?? '');
+
+    expect(compiled.querySelector('.tooltip')?.textContent).toContain('June 28, 1914 CE');
+    expect(markers[1]?.querySelector('.tooltip')?.textContent).toContain('August 4, 1914 CE');
+    expect(firstLeft).toBeLessThan(secondLeft);
+    expect(markers[0]?.style.getPropertyValue('--lane')).toBe('0');
+    expect(markers[1]?.style.getPropertyValue('--lane')).toBe('0');
   });
 });

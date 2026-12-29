@@ -12,6 +12,8 @@ export type ContinentId = (typeof CONTINENTS)[number]['id'];
 export interface HistoryEvent {
   rank: number;
   year: number;
+  month: number | null;
+  day: number | null;
   yearLabel: string;
   title: string;
   summary: string;

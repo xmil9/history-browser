@@ -32,4 +32,4 @@ Open [http://localhost:4200](http://localhost:4200).
 - `npm run start:api` — API server only
 - `npm run build` — production Angular build
 
-Years can be BCE or CE. Event count is per continent and must be between 1 and 50. A topic is optional; when given, returned events relate to that topic. The API stores the Gemini key on the server and never sends it to the browser.
+Years can be BCE or CE. Event count is per continent and must be between 1 and 50. A topic is optional; when given, returned events relate to that topic. When a month or day is known, it is included on the event and used to order the list and timelines. The API stores the Gemini key on the server and never sends it to the browser.
