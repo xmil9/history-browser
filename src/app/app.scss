@@ -268,9 +268,9 @@ button:disabled {
   gap: 0.2rem;
   width: 100%;
   padding: 0.4rem 0.5rem 0.4rem 0.65rem;
-  border: 1px solid transparent;
+  border: 1px solid color-mix(in srgb, var(--continent, var(--line)) 18%, transparent);
   border-left: 3px solid var(--continent, transparent);
-  background: transparent;
+  background: var(--continent-soft, var(--paper-soft));
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -278,11 +278,11 @@ button:disabled {
 
 .event-item:hover,
 .event-item:focus-visible {
-  background: var(--continent-soft, var(--paper-soft));
+  background: color-mix(in srgb, var(--continent, var(--paper-deep)) 16%, var(--continent-soft, var(--paper-soft)));
 }
 
 .event-item.selected {
-  background: var(--continent-soft, var(--paper-deep));
+  background: color-mix(in srgb, var(--continent, var(--paper-deep)) 22%, var(--continent-soft, var(--paper-deep)));
   border-color: var(--continent-mid, var(--line-strong));
   border-left-color: var(--continent, var(--line-strong));
 }

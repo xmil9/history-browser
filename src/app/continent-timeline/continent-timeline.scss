@@ -12,9 +12,9 @@
 
 .timeline-card {
   position: relative;
-  background: var(--paper);
+  background: var(--continent-soft, var(--paper));
   color: var(--ink);
-  border: 1px solid var(--paper-deep);
+  border: 1px solid color-mix(in srgb, var(--continent, var(--paper-deep)) 22%, var(--paper-deep));
   border-left: 4px solid var(--continent, var(--ink));
   box-shadow: 0 10px 24px var(--shadow);
   padding: 0.4rem 0.9rem 0.3rem;
