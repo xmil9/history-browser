@@ -10,7 +10,6 @@ import {
   MAX_EVENT_COUNT,
   MAX_TOPIC_LENGTH,
   MIN_EVENT_COUNT,
-  PeriodPreset,
 } from './models/history.models';
 import { HistoryService } from './services/history.service';
 
@@ -71,21 +70,6 @@ export class App {
     }
     return this.result()?.continents.find((continent) => continent.id === filter)?.name ?? 'Events';
   });
-
-  protected readonly presets: PeriodPreset[] = [
-    { label: 'World War I', startYear: 1914, startEra: 'CE', endYear: 1918, endEra: 'CE' },
-    { label: 'World War II', startYear: 1939, startEra: 'CE', endYear: 1945, endEra: 'CE' },
-    { label: 'Age of Revolution', startYear: 1775, startEra: 'CE', endYear: 1815, endEra: 'CE' },
-    { label: 'Fall of Rome', startYear: 376, startEra: 'CE', endYear: 476, endEra: 'CE' },
-    { label: 'Classical Greece', startYear: 500, startEra: 'BCE', endYear: 323, endEra: 'BCE' },
-  ];
-
-  protected applyPreset(preset: PeriodPreset): void {
-    this.startYear.set(preset.startYear);
-    this.startEra.set(preset.startEra);
-    this.endYear.set(preset.endYear);
-    this.endEra.set(preset.endEra);
-  }
 
   protected search(): void {
     const startYear = this.toSignedYear(this.startYear(), this.startEra());

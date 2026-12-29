@@ -57,6 +57,19 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('History Browser');
   });
 
+  it('should omit suggested time periods and keep Find events after the form fields', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const form = compiled.querySelector('.search-form');
+    const fields = [...(form?.children ?? [])].map((element) => element.className);
+
+    expect(compiled.querySelector('.presets')).toBeNull();
+    expect(compiled.textContent).not.toContain('World War II');
+    expect(fields.at(-1)).toContain('search-submit');
+    expect(fields.indexOf('event-count')).toBeLessThan(fields.indexOf('topic-field'));
+  });
+
   it('should let the user choose how many events to gather, up to 50', async () => {
     const fixture = TestBed.createComponent(App);
     const compiled = fixture.nativeElement as HTMLElement;

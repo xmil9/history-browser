@@ -95,14 +95,6 @@
         {{ loading() ? 'Gathering events…' : 'Find events' }}
       </button>
     </form>
-
-    <div class="presets" aria-label="Example periods">
-      @for (preset of presets; track preset.label) {
-        <button type="button" class="preset" (click)="applyPreset(preset)">
-          {{ preset.label }}
-        </button>
-      }
-    </div>
   </section>
 
   @if (error(); as message) {

@@ -28,11 +28,3 @@ export interface HistorySearchResponse {
   periodLabel: string;
   continents: ContinentHistory[];
 }
-
-export interface PeriodPreset {
-  label: string;
-  startYear: number;
-  startEra: Era;
-  endYear: number;
-  endEra: Era;
-}
