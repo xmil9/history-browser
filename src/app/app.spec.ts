@@ -8,6 +8,7 @@ const sampleResponse: HistorySearchResponse = {
   startYear: 1914,
   endYear: 1918,
   eventCount: 10,
+  topic: null,
   periodLabel: '1914 CE – 1918 CE',
   continents: [
     {
@@ -77,10 +78,35 @@ describe('App', () => {
 
     const request = httpMock.expectOne('/api/events');
     expect(request.request.body.eventCount).toBe(5);
+    expect(request.request.body.topic).toBeNull();
     request.flush({ ...sampleResponse, eventCount: 5 });
     await fixture.whenStable();
 
     expect(compiled.textContent).toContain('5 leading events on each continent');
+  });
+
+  it('should send an optional topic with the search', async () => {
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+
+    const input = compiled.querySelector('input[name="topic"]') as HTMLInputElement;
+    expect(input).toBeTruthy();
+    expect(input.value).toBe('');
+
+    input.value = 'aviation';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    const request = httpMock.expectOne('/api/events');
+    expect(request.request.body.topic).toBe('aviation');
+    request.flush({ ...sampleResponse, eventCount: 5, topic: 'aviation' });
+    await fixture.whenStable();
+
+    expect(compiled.textContent).toContain('Leading events related to aviation');
   });
 
   it('should reject an event count above 50', async () => {
@@ -111,6 +137,7 @@ describe('App', () => {
     await fixture.whenStable();
     const firstRequest = httpMock.expectOne('/api/events');
     expect(firstRequest.request.body.eventCount).toBe(10);
+    expect(firstRequest.request.body.topic).toBeNull();
     firstRequest.flush(sampleResponse);
     await fixture.whenStable();
 

@@ -4,13 +4,14 @@
     <h1>History Browser</h1>
     <p class="lede">
       Enter a time period and review the most important events in Europe, North America,
-      South America, Asia, Africa, and Australia. Choose how many events to gather for each continent.
+      South America, Asia, Africa, and Australia. Choose how many events to gather for each continent,
+      and optionally limit the search to a topic.
     </p>
   </header>
 
   <section class="panel search-panel">
     <form class="search-form" (ngSubmit)="search()">
-      <fieldset>
+      <fieldset class="start-period">
         <legend>Start</legend>
         <label>
           Year
@@ -36,7 +37,7 @@
         </label>
       </fieldset>
 
-      <fieldset>
+      <fieldset class="end-period">
         <legend>End</legend>
         <label>
           Year
@@ -76,7 +77,21 @@
         <span class="field-hint">Per continent, up to {{ maxEventCount }}</span>
       </label>
 
-      <button type="submit" [disabled]="loading()">
+      <label class="topic-field">
+        Topic
+        <input
+          type="text"
+          name="topic"
+          [maxlength]="maxTopicLength"
+          [ngModel]="topic()"
+          (ngModelChange)="topic.set($event)"
+          placeholder="Optional"
+          autocomplete="off"
+        />
+        <span class="field-hint">Leave blank to search all events in the period</span>
+      </label>
+
+      <button type="submit" class="search-submit" [disabled]="loading()">
         {{ loading() ? 'Gathering events…' : 'Find events' }}
       </button>
     </form>
@@ -105,7 +120,14 @@
     <section class="results">
       <div class="results-heading">
         <h2>{{ data.periodLabel }}</h2>
-        <p>{{ data.eventCount }} leading {{ data.eventCount === 1 ? 'event' : 'events' }} on each continent. Click a timeline title to show that continent’s list. Click an event on a timeline or in the list to highlight it in both places. Hover a marker to read the event.</p>
+        <p>
+          @if (data.topic) {
+            Leading events related to {{ data.topic }}.
+          } @else {
+            {{ data.eventCount }} leading {{ data.eventCount === 1 ? 'event' : 'events' }} on each continent.
+          }
+          Click a timeline title to show that continent’s list. Click an event on a timeline or in the list to highlight it in both places. Hover a marker to read the event.
+        </p>
       </div>
 
       <div class="results-layout">

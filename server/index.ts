@@ -5,6 +5,7 @@ import { collectHistory, formatPeriod, sortHistoryChronologically } from './gemi
 import {
   DEFAULT_EVENT_COUNT,
   MAX_EVENT_COUNT,
+  MAX_TOPIC_LENGTH,
   MIN_EVENT_COUNT,
   type HistorySearchRequest,
   type HistorySearchResponse,
@@ -41,6 +42,24 @@ function parseEventCount(value: unknown): number | null {
   return null;
 }
 
+function parseTopic(value: unknown): string | null {
+  if (value === undefined || value === null || value === '') {
+    return null;
+  }
+  if (typeof value !== 'string') {
+    throw new Error('Topic must be text.');
+  }
+
+  const topic = value.trim().replace(/\s+/g, ' ');
+  if (!topic) {
+    return null;
+  }
+  if (topic.length > MAX_TOPIC_LENGTH) {
+    throw new Error(`Keep the topic to ${MAX_TOPIC_LENGTH} characters or fewer.`);
+  }
+  return topic;
+}
+
 function parseRequest(body: unknown): HistorySearchRequest {
   if (typeof body !== 'object' || body === null) {
     throw new Error('Request body must be a JSON object.');
@@ -50,6 +69,7 @@ function parseRequest(body: unknown): HistorySearchRequest {
   const startYear = parseYear(record.startYear);
   const endYear = parseYear(record.endYear);
   const eventCount = parseEventCount(record.eventCount);
+  const topic = parseTopic(record.topic);
 
   if (startYear === null || endYear === null) {
     throw new Error('Enter whole start and end years. Use negative numbers for BCE.');
@@ -64,7 +84,7 @@ function parseRequest(body: unknown): HistorySearchRequest {
     throw new Error(`Enter a whole number of events from ${MIN_EVENT_COUNT} to ${MAX_EVENT_COUNT}.`);
   }
 
-  return { startYear, endYear, eventCount };
+  return { startYear, endYear, eventCount, topic };
 }
 
 app.get('/api/health', (_req, res) => {
@@ -77,7 +97,7 @@ app.get('/api/health', (_req, res) => {
 app.post('/api/events', async (req, res) => {
   try {
     const request = parseRequest(req.body);
-    const cacheKey = `${request.startYear}:${request.endYear}:${request.eventCount}`;
+    const cacheKey = `${request.startYear}:${request.endYear}:${request.eventCount}:${request.topic ?? ''}`;
     const cached = cache.get(cacheKey);
     if (cached) {
       res.json(sortHistoryChronologically(cached));
@@ -85,7 +105,7 @@ app.post('/api/events', async (req, res) => {
     }
 
     const result = sortHistoryChronologically(
-      await collectHistory(request.startYear, request.endYear, request.eventCount),
+      await collectHistory(request.startYear, request.endYear, request.eventCount, request.topic),
     );
     cache.set(cacheKey, result);
     res.json(result);

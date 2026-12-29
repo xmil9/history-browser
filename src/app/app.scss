@@ -54,12 +54,32 @@ h1 {
 .search-form {
   display: grid;
   grid-template-columns: 1fr 1fr 9.5rem auto;
+  grid-template-areas:
+    'start end count submit'
+    'topic topic topic topic';
   gap: 1rem;
   align-items: end;
 }
 
+.start-period {
+  grid-area: start;
+}
+
+.end-period {
+  grid-area: end;
+}
+
 .event-count {
+  grid-area: count;
   align-self: stretch;
+}
+
+.topic-field {
+  grid-area: topic;
+}
+
+.search-submit {
+  grid-area: submit;
 }
 
 .field-hint {
@@ -305,5 +325,14 @@ button:disabled {
   .search-form,
   fieldset {
     grid-template-columns: 1fr;
+  }
+
+  .search-form {
+    grid-template-areas:
+      'start'
+      'end'
+      'count'
+      'topic'
+      'submit';
   }
 }

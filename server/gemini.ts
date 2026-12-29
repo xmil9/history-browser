@@ -149,6 +149,7 @@ function normalizeResponse(
   startYear: number,
   endYear: number,
   eventCount: number,
+  topic: string | null,
 ): HistorySearchResponse {
   if (!isRecord(payload) || !Array.isArray(payload.continents)) {
     throw new Error('Gemini returned an unexpected history payload.');
@@ -172,34 +173,63 @@ function normalizeResponse(
     events: byId.get(continent.id) ?? [],
   }));
 
-  const missing = continents.filter((continent) => continent.events.length < eventCount);
-  if (missing.length > 0) {
-    const names = missing.map((continent) => continent.name).join(', ');
-    throw new Error(`Gemini did not return ${eventCount} events for: ${names}.`);
+  if (topic) {
+    const totalEvents = continents.reduce((sum, continent) => sum + continent.events.length, 0);
+    if (totalEvents === 0) {
+      throw new Error(`Gemini did not return events related to "${topic}".`);
+    }
+  } else {
+    const missing = continents.filter((continent) => continent.events.length < eventCount);
+    if (missing.length > 0) {
+      const names = missing.map((continent) => continent.name).join(', ');
+      throw new Error(`Gemini did not return ${eventCount} events for: ${names}.`);
+    }
   }
 
   return sortHistoryChronologically({
     startYear,
     endYear,
     eventCount,
+    topic,
     periodLabel: formatPeriod(startYear, endYear),
     continents,
   });
 }
 
-function buildPrompt(startYear: number, endYear: number, eventCount: number): string {
+function buildPrompt(
+  startYear: number,
+  endYear: number,
+  eventCount: number,
+  topic: string | null,
+): string {
   const period = formatPeriod(startYear, endYear);
-  return [
-    `Identify the ${eventCount} most important historical events in each of these regions during ${period}:`,
+  const lines = [
+    topic
+      ? `Identify up to ${eventCount} of the most important historical events related to "${topic}" in each of these regions during ${period}:`
+      : `Identify the ${eventCount} most important historical events in each of these regions during ${period}:`,
     'Europe, North America, South America, Asia, Africa, and Australia.',
     'Use signed years: BCE years are negative (for example 44 BCE is -44) and CE years are positive.',
     'Every event year must fall inside the requested period, inclusive.',
     'Rank events from most important to least important for that region.',
     'Prefer well-attested political, military, scientific, cultural, economic, and social turning points.',
     'Keep titles concise and summaries to one or two factual sentences.',
-    `If a region has fewer famous events in a short period, still return the ${eventCount} most consequential events that occurred there in that period.`,
-    'Return JSON only.',
-  ].join(' ');
+  ];
+
+  if (topic) {
+    lines.push(
+      `Every returned event must relate to the topic "${topic}".`,
+      'Do not include events that are unrelated to that topic.',
+      `If a region has fewer than ${eventCount} related events in that period, return only the related events that occurred there.`,
+      'Do not invent unrelated events to fill the requested count.',
+    );
+  } else {
+    lines.push(
+      `If a region has fewer famous events in a short period, still return the ${eventCount} most consequential events that occurred there in that period.`,
+    );
+  }
+
+  lines.push('Return JSON only.');
+  return lines.join(' ');
 }
 
 function readableError(error: unknown): string {
@@ -241,11 +271,12 @@ async function generateWithModel(
   startYear: number,
   endYear: number,
   eventCount: number,
+  topic: string | null,
 ): Promise<HistorySearchResponse> {
   const response = await withTimeout(
     ai.models.generateContent({
       model,
-      contents: buildPrompt(startYear, endYear, eventCount),
+      contents: buildPrompt(startYear, endYear, eventCount, topic),
       config: {
         responseMimeType: 'application/json',
         responseJsonSchema: RESPONSE_SCHEMA,
@@ -262,13 +293,14 @@ async function generateWithModel(
     throw new Error(`Gemini model ${model} returned an empty response.`);
   }
 
-  return normalizeResponse(JSON.parse(text) as unknown, startYear, endYear, eventCount);
+  return normalizeResponse(JSON.parse(text) as unknown, startYear, endYear, eventCount, topic);
 }
 
 export async function collectHistory(
   startYear: number,
   endYear: number,
   eventCount: number,
+  topic: string | null,
 ): Promise<HistorySearchResponse> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
@@ -281,7 +313,7 @@ export async function collectHistory(
   for (const model of MODEL_CANDIDATES) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
-        return await generateWithModel(ai, model, startYear, endYear, eventCount);
+        return await generateWithModel(ai, model, startYear, endYear, eventCount, topic);
       } catch (error) {
         const message = readableError(error);
         lastError = new Error(message);

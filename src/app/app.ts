@@ -8,6 +8,7 @@ import {
   HistoryEvent,
   HistorySearchResponse,
   MAX_EVENT_COUNT,
+  MAX_TOPIC_LENGTH,
   MIN_EVENT_COUNT,
   PeriodPreset,
 } from './models/history.models';
@@ -27,8 +28,10 @@ export class App {
   protected readonly endYear = signal(1918);
   protected readonly endEra = signal<Era>('CE');
   protected readonly eventCount = signal(DEFAULT_EVENT_COUNT);
+  protected readonly topic = signal('');
   protected readonly minEventCount = MIN_EVENT_COUNT;
   protected readonly maxEventCount = MAX_EVENT_COUNT;
+  protected readonly maxTopicLength = MAX_TOPIC_LENGTH;
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly result = signal<HistorySearchResponse | null>(null);
@@ -103,13 +106,19 @@ export class App {
       return;
     }
 
+    const topic = this.normalizeTopic(this.topic());
+    if (topic && topic.length > MAX_TOPIC_LENGTH) {
+      this.error.set(`Keep the topic to ${MAX_TOPIC_LENGTH} characters or fewer.`);
+      return;
+    }
+
     this.loading.set(true);
     this.error.set(null);
     this.result.set(null);
     this.listFilter.set('all');
     this.selectedEventKey.set(null);
 
-    this.historyService.search(startYear, endYear, eventCount).subscribe({
+    this.historyService.search(startYear, endYear, eventCount, topic).subscribe({
       next: (response) => {
         this.result.set(this.sortChronologically(response));
         this.listFilter.set('all');
@@ -191,6 +200,11 @@ export class App {
       return null;
     }
     return era === 'BCE' ? -year : year;
+  }
+
+  private normalizeTopic(value: string): string | null {
+    const topic = value.trim().replace(/\s+/g, ' ');
+    return topic ? topic : null;
   }
 
   private readError(err: unknown): string {
