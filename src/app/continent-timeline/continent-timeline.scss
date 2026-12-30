@@ -162,9 +162,10 @@ header span,
   z-index: 30;
   width: min(20rem, 70vw);
   padding: 0.7rem 0.8rem;
-  background: var(--ink-deep);
-  color: var(--on-ink);
+  background: color-mix(in srgb, white 42%, var(--continent-soft, var(--paper)));
+  color: var(--ink);
   text-align: left;
+  border: 1px solid color-mix(in srgb, var(--continent, var(--paper-deep)) 22%, var(--paper-deep));
   box-shadow: 0 12px 28px var(--shadow);
   transform: translateX(-50%);
   pointer-events: none;
@@ -198,7 +199,7 @@ header span,
   display: flex;
   flex-wrap: wrap;
   gap: 0.55rem;
-  color: var(--on-ink-muted);
+  color: var(--ink-muted);
 }
 
 .tooltip strong {
@@ -208,6 +209,6 @@ header span,
 
 .tooltip-summary {
   line-height: 1.45;
-  color: var(--on-ink);
+  color: var(--ink);
   font-size: 0.88rem;
 }
