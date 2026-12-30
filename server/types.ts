@@ -18,6 +18,8 @@ export interface HistoryEvent {
   title: string;
   summary: string;
   location: string;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface ContinentHistory {

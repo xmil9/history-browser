@@ -48,8 +48,10 @@ const RESPONSE_SCHEMA = {
                 title: { type: 'string' },
                 summary: { type: 'string' },
                 location: { type: 'string' },
+                latitude: { type: ['number', 'null'] },
+                longitude: { type: ['number', 'null'] },
               },
-              required: ['year', 'title', 'summary', 'location'],
+              required: ['year', 'title', 'summary', 'location', 'latitude', 'longitude'],
             },
           },
         },
@@ -73,6 +75,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function asString(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value.trim() : fallback;
+}
+
+function asCoordinate(value: unknown, min: number, max: number): number | null {
+  let coordinate: number | null = null;
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    coordinate = value;
+  } else if (typeof value === 'string' && value.trim()) {
+    const parsed = Number(value.trim());
+    if (Number.isFinite(parsed)) {
+      coordinate = parsed;
+    }
+  }
+  if (coordinate === null || coordinate < min || coordinate > max) {
+    return null;
+  }
+  return coordinate;
 }
 
 function asYear(value: unknown): number | null {
@@ -132,6 +150,9 @@ function normalizeEvents(
     const title = asString(item.title);
     const summary = asString(item.summary);
     const location = asString(item.location);
+    const latitude = asCoordinate(item.latitude, -90, 90);
+    const longitude = asCoordinate(item.longitude, -180, 180);
+    const hasCoordinates = latitude !== null && longitude !== null;
     if (year === null || !title || !eventInPeriod(year, startYear, endYear)) {
       continue;
     }
@@ -144,6 +165,8 @@ function normalizeEvents(
       title,
       summary: summary || title,
       location: location || 'Unspecified',
+      latitude: hasCoordinates ? latitude : null,
+      longitude: hasCoordinates ? longitude : null,
     });
     if (events.length === eventCount) {
       break;
@@ -226,6 +249,10 @@ function buildPrompt(
     'Rank events from most important to least important for that region.',
     'Prefer well-attested political, military, scientific, cultural, economic, and social turning points.',
     'Keep titles concise and summaries to one or two factual sentences.',
+    'For each event, include latitude and longitude as decimal degrees for the named location.',
+    'Latitude must be between -90 and 90, and longitude must be between -180 and 180.',
+    'Use the coordinates of the specific place where the event occurred.',
+    'If a precise place is unknown, use the best approximate coordinates for the named location.',
   ];
 
   if (topic) {

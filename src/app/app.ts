@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ContinentTimeline } from './continent-timeline/continent-timeline';
+import { EventMap, MapHistoryEvent } from './event-map/event-map';
 import { compareEventDates } from './event-date';
 import {
   DEFAULT_EVENT_COUNT,
@@ -16,7 +17,7 @@ import { HistoryService } from './services/history.service';
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, ContinentTimeline],
+  imports: [FormsModule, ContinentTimeline, EventMap],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -145,6 +146,13 @@ export class App {
   protected selectListEvent(continentId: string, rank: number): void {
     this.selectEvent(continentId, rank);
     this.revealSelection('timeline');
+  }
+
+  protected selectMapEvent(event: MapHistoryEvent): void {
+    this.selectEvent(event.continentId, event.rank);
+    if (this.listFilter() !== 'all' && this.listFilter() !== event.continentId) {
+      this.listFilter.set('all');
+    }
   }
 
   private selectEvent(continentId: string, rank: number): void {

@@ -23,6 +23,8 @@ describe('ContinentTimeline', () => {
           title: 'Outbreak of World War I',
           summary: 'War begins in Europe.',
           location: 'Europe',
+          latitude: 50.8503,
+          longitude: 4.3517,
         },
         {
           rank: 2,
@@ -33,6 +35,8 @@ describe('ContinentTimeline', () => {
           title: 'Armistice',
           summary: 'Fighting ends.',
           location: 'France',
+          latitude: 49.2583,
+          longitude: 2.9333,
         },
       ],
     });
@@ -89,6 +93,8 @@ describe('ContinentTimeline', () => {
           title: 'Assassination of Archduke Franz Ferdinand',
           summary: 'The archduke is assassinated in Sarajevo.',
           location: 'Sarajevo',
+          latitude: 43.8563,
+          longitude: 18.4131,
         },
         {
           rank: 2,
@@ -99,6 +105,8 @@ describe('ContinentTimeline', () => {
           title: 'Britain declares war',
           summary: 'Britain enters the war.',
           location: 'London',
+          latitude: 51.5074,
+          longitude: -0.1278,
         },
       ],
     });

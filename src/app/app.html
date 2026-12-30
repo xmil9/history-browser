@@ -120,9 +120,15 @@
           } @else {
             {{ data.eventCount }} leading {{ data.eventCount === 1 ? 'event' : 'events' }} on each continent.
           }
-          Click a timeline title to show that continent’s list. Click an event on a timeline or in the list to highlight it in both places. Hover a marker to read the event.
+          Click a timeline title to show that continent’s list. Click an event on the map, a timeline, or in the list to highlight it in all three places. Hover a marker to read the event.
         </p>
       </div>
+
+      <app-event-map
+        [events]="visibleEvents()"
+        [selectedKey]="selectedEventKey()"
+        (eventSelected)="selectMapEvent($event)"
+      />
 
       <div class="results-layout">
         <div class="continent-grid">

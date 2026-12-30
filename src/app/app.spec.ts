@@ -1,7 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { App } from './app';
+import { EventMap } from './event-map/event-map';
 import { HistorySearchResponse } from './models/history.models';
 
 const sampleResponse: HistorySearchResponse = {
@@ -24,6 +26,8 @@ const sampleResponse: HistorySearchResponse = {
           title: 'Outbreak of World War I',
           summary: 'War begins in Europe.',
           location: 'Europe',
+          latitude: 50.8503,
+          longitude: 4.3517,
         },
       ],
     },
@@ -200,6 +204,8 @@ describe('App', () => {
               title: 'Britain declares war',
               summary: 'Britain enters the war.',
               location: 'London',
+              latitude: 51.5074,
+              longitude: -0.1278,
             },
             {
               rank: 2,
@@ -210,6 +216,8 @@ describe('App', () => {
               title: 'Assassination of Archduke Franz Ferdinand',
               summary: 'The archduke is assassinated in Sarajevo.',
               location: 'Sarajevo',
+              latitude: 43.8563,
+              longitude: 18.4131,
             },
             {
               rank: 3,
@@ -220,6 +228,8 @@ describe('App', () => {
               title: 'Year-only event',
               summary: 'Only the year is known.',
               location: 'Europe',
+              latitude: null,
+              longitude: null,
             },
           ],
         },
@@ -240,5 +250,50 @@ describe('App', () => {
       'Britain declares war',
     ]);
     expect(dates).toEqual(['1914 CE', 'June 28, 1914 CE', 'August 4, 1914 CE']);
+  });
+
+  it('should show the events on a map after a search', async () => {
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+
+    compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    httpMock.expectOne('/api/events').flush(sampleResponse);
+    await fixture.whenStable();
+
+    expect(compiled.querySelector('.event-map')).toBeTruthy();
+    expect(compiled.querySelector('.event-map-canvas')).toBeTruthy();
+    expect(compiled.textContent).toContain('1 event');
+  });
+
+  it('should keep the page still when an event is selected on the map', async () => {
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+
+    compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    httpMock.expectOne('/api/events').flush(sampleResponse);
+    await fixture.whenStable();
+
+    HTMLElement.prototype.scrollIntoView = () => undefined;
+    const scrollIntoView = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
+    const map = fixture.debugElement.query(By.directive(EventMap)).componentInstance as EventMap;
+    map.eventSelected.emit({
+      ...sampleResponse.continents[0].events[0],
+      continentId: 'europe',
+      continentName: 'Europe',
+    });
+    await fixture.whenStable();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    expect(compiled.querySelector('.event-item.selected strong')?.textContent).toContain(
+      'Outbreak of World War I',
+    );
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    scrollIntoView.mockRestore();
   });
 });

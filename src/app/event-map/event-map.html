@@ -1,0 +1,18 @@
+<section class="event-map panel" aria-label="Event map">
+  <div class="event-map-header">
+    <h3>Map</h3>
+    <p>
+      @if (mappedCount() === events().length) {
+        {{ mappedCount() }} {{ mappedCount() === 1 ? 'event' : 'events' }}
+      } @else {
+        {{ mappedCount() }} of {{ events().length }} events have map coordinates
+      }
+    </p>
+  </div>
+  <div
+    #mapContainer
+    class="event-map-canvas"
+    role="application"
+    aria-label="Map of historical events"
+  ></div>
+</section>
