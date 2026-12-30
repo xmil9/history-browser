@@ -63,33 +63,35 @@
         </label>
       </fieldset>
 
-      <label class="event-count">
-        Events
-        <input
-          type="number"
-          [min]="minEventCount"
-          [max]="maxEventCount"
-          name="eventCount"
-          [ngModel]="eventCount()"
-          (ngModelChange)="eventCount.set(+$event)"
-          required
-        />
-        <span class="field-hint">Per continent, up to {{ maxEventCount }}</span>
-      </label>
+      <div class="search-meta">
+        <label class="topic-field">
+          Topic
+          <input
+            type="text"
+            name="topic"
+            [maxlength]="maxTopicLength"
+            [ngModel]="topic()"
+            (ngModelChange)="topic.set($event)"
+            placeholder="Optional"
+            autocomplete="off"
+          />
+          <span class="field-hint">Leave blank to search all events in the period</span>
+        </label>
 
-      <label class="topic-field">
-        Topic
-        <input
-          type="text"
-          name="topic"
-          [maxlength]="maxTopicLength"
-          [ngModel]="topic()"
-          (ngModelChange)="topic.set($event)"
-          placeholder="Optional"
-          autocomplete="off"
-        />
-        <span class="field-hint">Leave blank to search all events in the period</span>
-      </label>
+        <label class="event-count">
+          Events
+          <input
+            type="number"
+            [min]="minEventCount"
+            [max]="maxEventCount"
+            name="eventCount"
+            [ngModel]="eventCount()"
+            (ngModelChange)="eventCount.set(+$event)"
+            required
+          />
+          <span class="field-hint">Per continent, up to {{ maxEventCount }}</span>
+        </label>
+      </div>
 
       <button type="submit" class="search-submit" [disabled]="loading()">
         {{ loading() ? 'Gathering events…' : 'Find events' }}

@@ -64,12 +64,15 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     const form = compiled.querySelector('.search-form');
-    const fields = [...(form?.children ?? [])].map((element) => element.className);
+    const fields = [...(form?.querySelectorAll('.event-count, .topic-field, .search-submit') ?? [])].map(
+      (element) => element.className,
+    );
 
     expect(compiled.querySelector('.presets')).toBeNull();
     expect(compiled.textContent).not.toContain('World War II');
-    expect(fields.at(-1)).toContain('search-submit');
-    expect(fields.indexOf('event-count')).toBeLessThan(fields.indexOf('topic-field'));
+    expect(form?.lastElementChild?.className).toContain('search-submit');
+    expect(fields.indexOf('topic-field')).toBeLessThan(fields.indexOf('event-count'));
+    expect(fields.indexOf('event-count')).toBeLessThan(fields.indexOf('search-submit'));
   });
 
   it('should let the user choose how many events to gather, up to 50', async () => {

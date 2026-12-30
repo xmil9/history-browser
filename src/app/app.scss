@@ -53,11 +53,11 @@ h1 {
 
 .search-form {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 1fr 1fr;
   grid-template-areas:
-    'start start end end'
-    'count topic topic topic'
-    'submit . . .';
+    'start end'
+    'meta meta'
+    'submit submit';
   gap: 1rem;
   align-items: end;
 }
@@ -70,18 +70,26 @@ h1 {
   grid-area: end;
 }
 
-.event-count {
-  grid-area: count;
-  align-self: stretch;
+.search-meta {
+  grid-area: meta;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(7rem + 0.85rem + 1px);
+  gap: 1rem;
+  align-items: end;
 }
 
-.topic-field {
-  grid-area: topic;
+.event-count {
+  align-self: stretch;
 }
 
 .search-submit {
   grid-area: submit;
-  justify-self: stretch;
+  justify-self: start;
+  width: calc(7rem + 0.85rem + 1px);
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
 }
 
 .field-hint {
@@ -315,11 +323,21 @@ button:disabled {
   }
 
   .search-form {
-    grid-template-columns: 8.5rem 1fr;
+    grid-template-columns: 1fr;
     grid-template-areas:
-      'start start'
-      'end end'
-      'count topic'
-      'submit .';
+      'start'
+      'end'
+      'meta'
+      'submit';
+  }
+
+  .search-meta {
+    grid-template-columns: minmax(0, 1fr) 8.5rem;
+  }
+
+  .search-submit {
+    width: 8.5rem;
+    padding-left: 0.45rem;
+    padding-right: 0.45rem;
   }
 }
