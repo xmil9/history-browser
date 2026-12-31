@@ -107,6 +107,69 @@ describe('App', () => {
     expect(compiled.textContent).toContain('5 leading events on each continent');
   });
 
+  it('should allow blank start and end years when a topic is given', async () => {
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+
+    const startInput = compiled.querySelector('input[name="startYear"]') as HTMLInputElement;
+    const endInput = compiled.querySelector('input[name="endYear"]') as HTMLInputElement;
+    const topicInput = compiled.querySelector('input[name="topic"]') as HTMLInputElement;
+    expect(startInput.required).toBe(false);
+    expect(endInput.required).toBe(false);
+
+    startInput.value = '';
+    startInput.dispatchEvent(new Event('input'));
+    endInput.value = '';
+    endInput.dispatchEvent(new Event('input'));
+    topicInput.value = 'aviation';
+    topicInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    const request = httpMock.expectOne('/api/events');
+    expect(request.request.body.startYear).toBeNull();
+    expect(request.request.body.endYear).toBeNull();
+    expect(request.request.body.topic).toBe('aviation');
+    request.flush({
+      ...sampleResponse,
+      startYear: null,
+      endYear: null,
+      topic: 'aviation',
+      periodLabel: 'All years',
+    });
+    await fixture.whenStable();
+
+    expect(compiled.textContent).toContain('All years');
+    expect(compiled.textContent).toContain('Leading events related to aviation');
+    expect(compiled.querySelector('.bound.start')?.textContent).toContain('Open');
+    expect(compiled.querySelector('.bound.end')?.textContent).toContain('Open');
+  });
+
+  it('should reject a search with no years and no topic', async () => {
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+
+    const startInput = compiled.querySelector('input[name="startYear"]') as HTMLInputElement;
+    const endInput = compiled.querySelector('input[name="endYear"]') as HTMLInputElement;
+    startInput.value = '';
+    startInput.dispatchEvent(new Event('input'));
+    endInput.value = '';
+    endInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    httpMock.expectNone('/api/events');
+    expect(compiled.querySelector('.status.error')?.textContent).toContain(
+      'Enter a start year, an end year, or a topic.',
+    );
+  });
+
   it('should send an optional topic with the search', async () => {
     const fixture = TestBed.createComponent(App);
     const compiled = fixture.nativeElement as HTMLElement;

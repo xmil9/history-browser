@@ -5,7 +5,8 @@
     <p class="lede">
       Enter a time period and review the most important events in Europe, North America,
       South America, Asia, Africa, and Australia. Choose how many events to gather for each continent,
-      and optionally limit the search to a topic.
+      and optionally limit the search to a topic. Start and end years are optional; leave one blank
+      for an open beginning or end.
     </p>
   </header>
 
@@ -20,8 +21,8 @@
             min="1"
             name="startYear"
             [ngModel]="startYear()"
-            (ngModelChange)="startYear.set(+$event)"
-            required
+            (ngModelChange)="setStartYear($event)"
+            placeholder="Optional"
           />
         </label>
         <label>
@@ -46,8 +47,8 @@
             min="1"
             name="endYear"
             [ngModel]="endYear()"
-            (ngModelChange)="endYear.set(+$event)"
-            required
+            (ngModelChange)="setEndYear($event)"
+            placeholder="Optional"
           />
         </label>
         <label>
@@ -135,8 +136,10 @@
           @for (continent of data.continents; track continent.id) {
             <app-continent-timeline
               [continent]="continent"
-              [startYear]="data.startYear"
-              [endYear]="data.endYear"
+              [startYear]="timelineStart()"
+              [endYear]="timelineEnd()"
+              [startOpen]="data.startYear === null"
+              [endOpen]="data.endYear === null"
               [selectedRank]="selectedRankFor(continent.id)"
               (eventSelected)="selectTimelineEvent(continent.id, $event)"
               (titleSelected)="showContinentList($event)"

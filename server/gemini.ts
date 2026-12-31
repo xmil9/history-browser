@@ -62,11 +62,20 @@ const RESPONSE_SCHEMA = {
   required: ['continents'],
 };
 
-export function formatPeriod(startYear: number, endYear: number): string {
-  if (startYear === endYear) {
-    return formatYear(startYear);
+export function formatPeriod(startYear: number | null, endYear: number | null): string {
+  if (startYear !== null && endYear !== null) {
+    if (startYear === endYear) {
+      return formatYear(startYear);
+    }
+    return `${formatYear(startYear)} – ${formatYear(endYear)}`;
   }
-  return `${formatYear(startYear)} – ${formatYear(endYear)}`;
+  if (startYear !== null) {
+    return `From ${formatYear(startYear)}`;
+  }
+  if (endYear !== null) {
+    return `Through ${formatYear(endYear)}`;
+  }
+  return 'All years';
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -104,8 +113,14 @@ function asYear(value: unknown): number | null {
   return null;
 }
 
-function eventInPeriod(year: number, startYear: number, endYear: number): boolean {
-  return year >= startYear && year <= endYear;
+function eventInPeriod(year: number, startYear: number | null, endYear: number | null): boolean {
+  if (startYear !== null && year < startYear) {
+    return false;
+  }
+  if (endYear !== null && year > endYear) {
+    return false;
+  }
+  return true;
 }
 
 export function sortEventsChronologically(events: HistoryEvent[]): HistoryEvent[] {
@@ -131,8 +146,8 @@ export function sortHistoryChronologically(
 
 function normalizeEvents(
   rawEvents: unknown,
-  startYear: number,
-  endYear: number,
+  startYear: number | null,
+  endYear: number | null,
   eventCount: number,
 ): HistoryEvent[] {
   if (!Array.isArray(rawEvents)) {
@@ -177,8 +192,8 @@ function normalizeEvents(
 
 function normalizeResponse(
   payload: unknown,
-  startYear: number,
-  endYear: number,
+  startYear: number | null,
+  endYear: number | null,
   eventCount: number,
   topic: string | null,
 ): HistorySearchResponse {
@@ -227,9 +242,22 @@ function normalizeResponse(
   });
 }
 
+function periodInstruction(startYear: number | null, endYear: number | null): string {
+  if (startYear !== null && endYear !== null) {
+    return 'Every event year must fall inside the requested period, inclusive.';
+  }
+  if (startYear !== null) {
+    return `The period has an open end. Every event year must be ${startYear} or later.`;
+  }
+  if (endYear !== null) {
+    return `The period has an open beginning. Every event year must be ${endYear} or earlier.`;
+  }
+  return 'The period has an open beginning and an open end. Events may come from any year.';
+}
+
 function buildPrompt(
-  startYear: number,
-  endYear: number,
+  startYear: number | null,
+  endYear: number | null,
   eventCount: number,
   topic: string | null,
 ): string {
@@ -240,7 +268,7 @@ function buildPrompt(
       : `Identify the ${eventCount} most important historical events in each of these regions during ${period}:`,
     'Europe, North America, South America, Asia, Africa, and Australia.',
     'Use signed years: BCE years are negative (for example 44 BCE is -44) and CE years are positive.',
-    'Every event year must fall inside the requested period, inclusive.',
+    periodInstruction(startYear, endYear),
     'When the month is historically attested, include month as an integer from 1 to 12.',
     'When the day is historically attested, include day as an integer from 1 to 31.',
     'If only the month is known, include month and set day to null.',
@@ -259,12 +287,16 @@ function buildPrompt(
     lines.push(
       `Every returned event must relate to the topic "${topic}".`,
       'Do not include events that are unrelated to that topic.',
-      `If a region has fewer than ${eventCount} related events in that period, return only the related events that occurred there.`,
+      `If a region has fewer than ${eventCount} related events in the requested period, return only the related events that occurred there.`,
       'Do not invent unrelated events to fill the requested count.',
+    );
+  } else if (startYear !== null && endYear !== null) {
+    lines.push(
+      `If a region has fewer famous events in a short period, still return the ${eventCount} most consequential events that occurred there in that period.`,
     );
   } else {
     lines.push(
-      `If a region has fewer famous events in a short period, still return the ${eventCount} most consequential events that occurred there in that period.`,
+      `If a region has fewer famous events in the requested period, still return the ${eventCount} most consequential events that occurred there in that period.`,
     );
   }
 
@@ -308,8 +340,8 @@ async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): P
 async function generateWithModel(
   ai: GoogleGenAI,
   model: string,
-  startYear: number,
-  endYear: number,
+  startYear: number | null,
+  endYear: number | null,
   eventCount: number,
   topic: string | null,
 ): Promise<HistorySearchResponse> {
@@ -337,8 +369,8 @@ async function generateWithModel(
 }
 
 export async function collectHistory(
-  startYear: number,
-  endYear: number,
+  startYear: number | null,
+  endYear: number | null,
   eventCount: number,
   topic: string | null,
 ): Promise<HistorySearchResponse> {

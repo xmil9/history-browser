@@ -25,8 +25,8 @@ export const MAX_EVENT_COUNT = 50;
 export const MAX_TOPIC_LENGTH = 80;
 
 export interface HistorySearchResponse {
-  startYear: number;
-  endYear: number;
+  startYear: number | null;
+  endYear: number | null;
   eventCount: number;
   topic: string | null;
   periodLabel: string;

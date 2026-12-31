@@ -24,9 +24,9 @@ import { HistoryService } from './services/history.service';
 export class App {
   private readonly historyService = inject(HistoryService);
 
-  protected readonly startYear = signal(1914);
+  protected readonly startYear = signal<number | null>(1914);
   protected readonly startEra = signal<Era>('CE');
-  protected readonly endYear = signal(1918);
+  protected readonly endYear = signal<number | null>(1918);
   protected readonly endEra = signal<Era>('CE');
   protected readonly eventCount = signal(DEFAULT_EVENT_COUNT);
   protected readonly topic = signal('');
@@ -72,16 +72,26 @@ export class App {
     }
     return this.result()?.continents.find((continent) => continent.id === filter)?.name ?? 'Events';
   });
+  protected readonly timelineStart = computed(() => this.timelineBound('start'));
+  protected readonly timelineEnd = computed(() => this.timelineBound('end'));
+
+  protected setStartYear(value: string | number | null): void {
+    this.startYear.set(this.readYearInput(value));
+  }
+
+  protected setEndYear(value: string | number | null): void {
+    this.endYear.set(this.readYearInput(value));
+  }
 
   protected search(): void {
     const startYear = this.toSignedYear(this.startYear(), this.startEra());
     const endYear = this.toSignedYear(this.endYear(), this.endEra());
 
-    if (startYear === null || endYear === null) {
+    if (startYear === 'invalid' || endYear === 'invalid') {
       this.error.set('Enter whole years greater than zero, then choose BCE or CE.');
       return;
     }
-    if (startYear > endYear) {
+    if (startYear !== null && endYear !== null && startYear > endYear) {
       this.error.set('The start of the period must come before the end.');
       return;
     }
@@ -95,6 +105,10 @@ export class App {
     const topic = this.normalizeTopic(this.topic());
     if (topic && topic.length > MAX_TOPIC_LENGTH) {
       this.error.set(`Keep the topic to ${MAX_TOPIC_LENGTH} characters or fewer.`);
+      return;
+    }
+    if (startYear === null && endYear === null && !topic) {
+      this.error.set('Enter a start year, an end year, or a topic.');
       return;
     }
 
@@ -190,9 +204,38 @@ export class App {
     };
   }
 
-  private toSignedYear(year: number, era: Era): number | null {
-    if (!Number.isInteger(year) || year < 1) {
+  private timelineBound(edge: 'start' | 'end'): number {
+    const data = this.result();
+    if (!data) {
+      return edge === 'start' ? 1 : 1;
+    }
+
+    const requested = edge === 'start' ? data.startYear : data.endYear;
+    if (requested !== null) {
+      return requested;
+    }
+
+    const years = data.continents.flatMap((continent) => continent.events.map((event) => event.year));
+    if (years.length === 0) {
+      return data.startYear ?? data.endYear ?? 1;
+    }
+    return edge === 'start' ? Math.min(...years) : Math.max(...years);
+  }
+
+  private readYearInput(value: string | number | null): number | null {
+    if (value === '' || value === null) {
       return null;
+    }
+    const year = typeof value === 'number' ? value : Number(value);
+    return Number.isFinite(year) ? year : null;
+  }
+
+  private toSignedYear(year: number | null, era: Era): number | null | 'invalid' {
+    if (year === null) {
+      return null;
+    }
+    if (!Number.isInteger(year) || year < 1) {
+      return 'invalid';
     }
     return era === 'BCE' ? -year : year;
   }

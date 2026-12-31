@@ -8,8 +8,8 @@ export class HistoryService {
   private readonly http = inject(HttpClient);
 
   search(
-    startYear: number,
-    endYear: number,
+    startYear: number | null,
+    endYear: number | null,
     eventCount: number,
     topic: string | null,
   ): Observable<HistorySearchResponse> {

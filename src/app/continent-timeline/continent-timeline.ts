@@ -17,12 +17,18 @@ export class ContinentTimeline {
   readonly continent = input.required<ContinentHistory>();
   readonly startYear = input.required<number>();
   readonly endYear = input.required<number>();
+  readonly startOpen = input(false);
+  readonly endOpen = input(false);
   readonly selectedRank = input<number | null>(null);
   readonly eventSelected = output<HistoryEvent>();
   readonly titleSelected = output<string>();
 
-  protected readonly startLabel = computed(() => this.formatYear(this.startYear()));
-  protected readonly endLabel = computed(() => this.formatYear(this.endYear()));
+  protected readonly startLabel = computed(() =>
+    this.startOpen() ? 'Open' : this.formatYear(this.startYear()),
+  );
+  protected readonly endLabel = computed(() =>
+    this.endOpen() ? 'Open' : this.formatYear(this.endYear()),
+  );
   protected readonly markers = computed(() => this.buildMarkers());
   protected readonly laneCount = computed(() =>
     Math.max(1, ...this.markers().map((marker) => marker.lane + 1)),

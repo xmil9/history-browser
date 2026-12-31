@@ -29,6 +29,21 @@ function parseYear(value: unknown): number | null {
   return null;
 }
 
+function parseOptionalYear(value: unknown): number | null {
+  if (value === undefined || value === null || value === '') {
+    return null;
+  }
+  const year = parseYear(value);
+  if (year === null) {
+    throw new Error('Enter whole start and end years. Use negative numbers for BCE.');
+  }
+  return year;
+}
+
+function yearInRange(year: number): boolean {
+  return year >= -10000 && year <= 2100;
+}
+
 function parseEventCount(value: unknown): number | null {
   if (value === undefined || value === null || value === '') {
     return DEFAULT_EVENT_COUNT;
@@ -66,18 +81,18 @@ function parseRequest(body: unknown): HistorySearchRequest {
   }
 
   const record = body as Record<string, unknown>;
-  const startYear = parseYear(record.startYear);
-  const endYear = parseYear(record.endYear);
+  const startYear = parseOptionalYear(record.startYear);
+  const endYear = parseOptionalYear(record.endYear);
   const eventCount = parseEventCount(record.eventCount);
   const topic = parseTopic(record.topic);
 
-  if (startYear === null || endYear === null) {
-    throw new Error('Enter whole start and end years. Use negative numbers for BCE.');
+  if (startYear === null && endYear === null && !topic) {
+    throw new Error('Enter a start year, an end year, or a topic.');
   }
-  if (startYear < -10000 || endYear > 2100) {
+  if ((startYear !== null && !yearInRange(startYear)) || (endYear !== null && !yearInRange(endYear))) {
     throw new Error('Years must be between 10000 BCE and 2100 CE.');
   }
-  if (startYear > endYear) {
+  if (startYear !== null && endYear !== null && startYear > endYear) {
     throw new Error('The start year must be earlier than or equal to the end year.');
   }
   if (eventCount === null || eventCount < MIN_EVENT_COUNT || eventCount > MAX_EVENT_COUNT) {
@@ -97,7 +112,7 @@ app.get('/api/health', (_req, res) => {
 app.post('/api/events', async (req, res) => {
   try {
     const request = parseRequest(req.body);
-    const cacheKey = `${request.startYear}:${request.endYear}:${request.eventCount}:${request.topic ?? ''}`;
+    const cacheKey = `${request.startYear ?? ''}:${request.endYear ?? ''}:${request.eventCount}:${request.topic ?? ''}`;
     const cached = cache.get(cacheKey);
     if (cached) {
       res.json(sortHistoryChronologically(cached));
@@ -114,10 +129,10 @@ app.post('/api/events', async (req, res) => {
     const status = message.includes('GEMINI_API_KEY') ? 500 : 400;
     res.status(status).json({
       error: message,
-      periodLabel:
-        typeof req.body?.startYear === 'number' && typeof req.body?.endYear === 'number'
-          ? formatPeriod(req.body.startYear, req.body.endYear)
-          : undefined,
+      periodLabel: formatPeriod(
+        parseYear(req.body?.startYear),
+        parseYear(req.body?.endYear),
+      ),
     });
   }
 });
