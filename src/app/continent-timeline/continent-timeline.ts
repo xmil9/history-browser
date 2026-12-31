@@ -25,11 +25,12 @@ export class ContinentTimeline {
   readonly startYear = input.required<number>();
   readonly endYear = input.required<number>();
   readonly selectedRank = input<number | null>(null);
+  readonly visible = input(true);
   readonly eventSelected = output<HistoryEvent>();
-  readonly titleSelected = output<string>();
+  readonly visibleChange = output<boolean>();
 
   protected readonly ticks = computed(() => this.buildTicks());
-  protected readonly markers = computed(() => this.buildMarkers());
+  protected readonly markers = computed(() => (this.visible() ? this.buildMarkers() : []));
   protected readonly laneCount = computed(() =>
     Math.max(1, ...this.markers().map((marker) => marker.lane + 1)),
   );
@@ -47,6 +48,13 @@ export class ContinentTimeline {
   protected restoreTooltip(rank: number): void {
     if (this.dismissedTooltipRank() === rank) {
       this.dismissedTooltipRank.set(null);
+    }
+  }
+
+  protected toggleVisible(event: Event): void {
+    const input = event.currentTarget;
+    if (input instanceof HTMLInputElement) {
+      this.visibleChange.emit(input.checked);
     }
   }
 

@@ -134,4 +134,25 @@ describe('ContinentTimeline', () => {
       '1914 CE',
     ]);
   });
+
+  it('should hide timeline events when the continent checkbox is unchecked', async () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const checkbox = compiled.querySelector('.timeline-toggle input') as HTMLInputElement;
+    const visibility: boolean[] = [];
+    fixture.componentInstance.visibleChange.subscribe((visible) => visibility.push(visible));
+
+    expect(checkbox.checked).toBe(true);
+    expect(checkbox.getAttribute('aria-label')).toBe('Show Europe events');
+    expect(compiled.querySelectorAll('.marker').length).toBe(2);
+
+    checkbox.checked = false;
+    checkbox.dispatchEvent(new Event('change'));
+    fixture.componentRef.setInput('visible', false);
+    await fixture.whenStable();
+
+    expect(visibility).toEqual([false]);
+    expect(compiled.querySelectorAll('.marker').length).toBe(0);
+    expect(compiled.querySelectorAll('.tick').length).toBe(4);
+    expect(compiled.textContent).toContain('2 events');
+  });
 });

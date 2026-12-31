@@ -36,7 +36,7 @@ export class App {
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly result = signal<HistorySearchResponse | null>(null);
-  protected readonly listFilter = signal('all');
+  protected readonly hiddenContinentIds = signal<ReadonlySet<string>>(new Set());
   protected readonly selectedEventKey = signal<string | null>(null);
   protected readonly mapPopupKey = signal<string | null>(null);
   protected readonly allEvents = computed(() => {
@@ -62,16 +62,8 @@ export class App {
       );
   });
   protected readonly visibleEvents = computed(() => {
-    const filter = this.listFilter();
-    const events = this.allEvents();
-    return filter === 'all' ? events : events.filter((event) => event.continentId === filter);
-  });
-  protected readonly listTitle = computed(() => {
-    const filter = this.listFilter();
-    if (filter === 'all') {
-      return 'All events';
-    }
-    return this.result()?.continents.find((continent) => continent.id === filter)?.name ?? 'Events';
+    const hidden = this.hiddenContinentIds();
+    return this.allEvents().filter((event) => !hidden.has(event.continentId));
   });
   protected readonly timelineStart = computed(() => this.timelineBound('start'));
   protected readonly timelineEnd = computed(() => this.timelineBound('end'));
@@ -116,14 +108,14 @@ export class App {
     this.loading.set(true);
     this.error.set(null);
     this.result.set(null);
-    this.listFilter.set('all');
+    this.hiddenContinentIds.set(new Set());
     this.selectedEventKey.set(null);
     this.mapPopupKey.set(null);
 
     this.historyService.search(startYear, endYear, eventCount, topic).subscribe({
       next: (response) => {
         this.result.set(this.sortChronologically(response));
-        this.listFilter.set('all');
+        this.hiddenContinentIds.set(new Set());
         this.selectedEventKey.set(null);
         this.mapPopupKey.set(null);
         this.loading.set(false);
@@ -148,15 +140,28 @@ export class App {
     return Number.isInteger(rank) ? rank : null;
   }
 
-  protected showContinentList(continentId: string): void {
-    this.listFilter.set(continentId);
+  protected isContinentVisible(continentId: string): boolean {
+    return !this.hiddenContinentIds().has(continentId);
+  }
+
+  protected setContinentVisible(continentId: string, visible: boolean): void {
+    const next = new Set(this.hiddenContinentIds());
+    if (visible) {
+      next.delete(continentId);
+    } else {
+      next.add(continentId);
+    }
+    this.hiddenContinentIds.set(next);
+
+    const selected = this.selectedEventKey();
+    if (!visible && selected?.startsWith(`${continentId}:`)) {
+      this.selectedEventKey.set(null);
+      this.mapPopupKey.set(null);
+    }
   }
 
   protected selectTimelineEvent(continentId: string, event: HistoryEvent): void {
     this.selectEvent(continentId, event.rank, false);
-    if (this.listFilter() !== 'all' && this.listFilter() !== continentId) {
-      this.listFilter.set('all');
-    }
     this.revealSelection('list');
   }
 
@@ -167,9 +172,6 @@ export class App {
 
   protected selectMapEvent(event: MapHistoryEvent): void {
     this.selectEvent(event.continentId, event.rank, true);
-    if (this.listFilter() !== 'all' && this.listFilter() !== event.continentId) {
-      this.listFilter.set('all');
-    }
   }
 
   private selectEvent(continentId: string, rank: number, showMapPopup: boolean): void {

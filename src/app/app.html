@@ -121,7 +121,7 @@
           } @else {
             {{ data.eventCount }} leading {{ data.eventCount === 1 ? 'event' : 'events' }} on each continent.
           }
-          Click a timeline title to show that continent’s list. Click an event on the map, a timeline, or in the list to highlight it in all three places. Hover a marker to read the event.
+          Use the checkbox on a timeline to hide that continent’s events. Click an event on the map, a timeline, or in the list to highlight it in all three places. Hover a marker to read the event.
         </p>
       </div>
 
@@ -140,32 +140,16 @@
               [startYear]="timelineStart()"
               [endYear]="timelineEnd()"
               [selectedRank]="selectedRankFor(continent.id)"
+              [visible]="isContinentVisible(continent.id)"
               (eventSelected)="selectTimelineEvent(continent.id, $event)"
-              (titleSelected)="showContinentList($event)"
+              (visibleChange)="setContinentVisible(continent.id, $event)"
             />
           }
         </div>
 
-        <aside
-          class="panel event-list"
-          [attr.data-continent]="listFilter() === 'all' ? null : listFilter()"
-          [attr.aria-label]="listTitle() + ' in chronological order'"
-        >
+        <aside class="panel event-list" aria-label="All events in chronological order">
           <div class="event-list-header">
-            <h3>{{ listTitle() }}</h3>
-            <label>
-              Show
-              <select
-                name="listFilter"
-                [ngModel]="listFilter()"
-                (ngModelChange)="listFilter.set($event)"
-              >
-                <option value="all">All events</option>
-                @for (continent of data.continents; track continent.id) {
-                  <option [value]="continent.id">{{ continent.name }}</option>
-                }
-              </select>
-            </label>
+            <h3>All events</h3>
           </div>
           <ol>
             @for (event of visibleEvents(); track event.continentId + '-' + event.year + '-' + event.month + '-' + event.day + '-' + event.title) {

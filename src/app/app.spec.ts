@@ -419,4 +419,76 @@ describe('App', () => {
 
     expect(map.popupKey()).toBe('europe:1');
   });
+
+  it('should hide a continent’s events from the map, timeline, and list when its checkbox is unchecked', async () => {
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    fillPeriod(compiled);
+    await fixture.whenStable();
+
+    compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    httpMock.expectOne('/api/events').flush({
+      ...sampleResponse,
+      continents: [
+        sampleResponse.continents[0],
+        {
+          id: 'africa',
+          name: 'Africa',
+          events: [
+            {
+              rank: 1,
+              year: 1914,
+              month: 12,
+              day: 18,
+              yearLabel: 'December 18, 1914 CE',
+              title: 'British Protectorate Declared Over Egypt',
+              summary: 'Britain ends nominal Ottoman rule in Egypt.',
+              location: 'Cairo',
+              latitude: 30.0444,
+              longitude: 31.2357,
+            },
+          ],
+        },
+      ],
+    });
+    await fixture.whenStable();
+
+    expect(compiled.querySelector('select[name="listFilter"]')).toBeNull();
+    expect(compiled.textContent).not.toContain('Show All events');
+    expect(compiled.querySelectorAll('.event-item').length).toBe(2);
+    expect(compiled.querySelectorAll('.marker').length).toBe(2);
+
+    const europeCheckbox = compiled.querySelector(
+      '.timeline-card[data-continent="europe"] .timeline-toggle input',
+    ) as HTMLInputElement;
+    europeCheckbox.checked = false;
+    europeCheckbox.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    const map = fixture.debugElement.query(By.directive(EventMap)).componentInstance as EventMap;
+    expect(compiled.querySelector('.timeline-card[data-continent="europe"]')).toBeTruthy();
+    expect(compiled.querySelectorAll('.timeline-card[data-continent="europe"] .marker').length).toBe(0);
+    expect(compiled.querySelectorAll('.timeline-card[data-continent="africa"] .marker').length).toBe(1);
+    expect([...compiled.querySelectorAll('.event-item strong')].map((element) => element.textContent)).toEqual([
+      'British Protectorate Declared Over Egypt',
+    ]);
+    expect(map.events().map((event) => event.title)).toEqual(['British Protectorate Declared Over Egypt']);
+    expect(compiled.querySelector('.timeline-card[data-continent="europe"]')?.textContent).toContain(
+      '1 events',
+    );
+
+    europeCheckbox.checked = true;
+    europeCheckbox.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(compiled.querySelectorAll('.event-item').length).toBe(2);
+    expect(compiled.querySelectorAll('.marker').length).toBe(2);
+    expect(map.events().map((event) => event.title)).toEqual([
+      'Outbreak of World War I',
+      'British Protectorate Declared Over Egypt',
+    ]);
+  });
 });

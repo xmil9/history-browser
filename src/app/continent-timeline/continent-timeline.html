@@ -1,15 +1,14 @@
 <article class="timeline-card" [attr.data-continent]="continent().id">
   <header>
-    <h3>
-      <button
-        type="button"
-        class="timeline-title"
+    <label class="timeline-toggle">
+      <input
+        type="checkbox"
+        [checked]="visible()"
         [attr.aria-label]="'Show ' + continent().name + ' events'"
-        (click)="titleSelected.emit(continent().id)"
-      >
-        {{ continent().name }}
-      </button>
-    </h3>
+        (change)="toggleVisible($event)"
+      />
+      <h3>{{ continent().name }}</h3>
+    </label>
     <span>{{ continent().events.length }} events</span>
   </header>
 
@@ -18,6 +17,7 @@
     [style.--lanes]="laneCount()"
     role="group"
     [attr.aria-label]="continent().name + ' timeline'"
+    [class.events-hidden]="!visible()"
   >
     <div class="axis"></div>
     @for (tick of ticks(); track tick.year) {
