@@ -26,6 +26,25 @@ export function eventTimelinePercent(
   return ((time - start) / span) * 100;
 }
 
+export function timelineTickYears(startYear: number, endYear: number): number[] {
+  if (endYear <= startYear) {
+    return [startYear];
+  }
+
+  const yearCount = endYear - startYear + 1;
+  const tickCount = Math.min(4, yearCount);
+  const years: number[] = [];
+
+  for (let index = 0; index < tickCount; index++) {
+    const year = Math.round(startYear + ((endYear - startYear) * index) / (tickCount - 1));
+    if (!years.includes(year)) {
+      years.push(year);
+    }
+  }
+
+  return years;
+}
+
 export function assignTimelineLanes(positions: number[]): number[] {
   const lanes: number[] = [];
   const occupied: number[][] = [];

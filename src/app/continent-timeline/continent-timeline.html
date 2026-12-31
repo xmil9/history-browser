@@ -20,8 +20,18 @@
     [attr.aria-label]="continent().name + ' timeline'"
   >
     <div class="axis"></div>
-    <span class="bound start">{{ startLabel() }}</span>
-    <span class="bound end">{{ endLabel() }}</span>
+    @for (tick of ticks(); track tick.year) {
+      <span
+        class="tick"
+        [class.start]="tick.align === 'start'"
+        [class.middle]="tick.align === 'middle'"
+        [class.end]="tick.align === 'end'"
+        [style.left.%]="tick.left"
+      >
+        <span class="tick-mark"></span>
+        {{ tick.label }}
+      </span>
+    }
 
     @for (marker of markers(); track marker.event.rank) {
       <button

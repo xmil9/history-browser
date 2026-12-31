@@ -1,4 +1,9 @@
-import { assignTimelineLanes, compareEventDates, eventTimelinePercent } from './event-date';
+import {
+  assignTimelineLanes,
+  compareEventDates,
+  eventTimelinePercent,
+  timelineTickYears,
+} from './event-date';
 
 describe('event dates', () => {
   it('should sort by year, then month, then day', () => {
@@ -28,5 +33,11 @@ describe('event dates', () => {
 
   it('should stack markers that would overlap', () => {
     expect(assignTimelineLanes([10, 11, 40])).toEqual([0, 1, 0]);
+  });
+
+  it('should choose four timeline years unless the period has fewer years', () => {
+    expect(timelineTickYears(1914, 1918)).toEqual([1914, 1915, 1917, 1918]);
+    expect(timelineTickYears(1914, 1916)).toEqual([1914, 1915, 1916]);
+    expect(timelineTickYears(1914, 1914)).toEqual([1914]);
   });
 });

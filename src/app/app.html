@@ -139,8 +139,6 @@
               [continent]="continent"
               [startYear]="timelineStart()"
               [endYear]="timelineEnd()"
-              [startOpen]="data.startYear === null"
-              [endOpen]="data.endYear === null"
               [selectedRank]="selectedRankFor(continent.id)"
               (eventSelected)="selectTimelineEvent(continent.id, $event)"
               (titleSelected)="showContinentList($event)"

@@ -54,6 +54,12 @@ describe('ContinentTimeline', () => {
     expect(compiled.querySelectorAll('.marker').length).toBe(2);
     expect(compiled.querySelector('h3')?.textContent).toContain('Europe');
     expect(compiled.querySelector('.timeline-card')?.getAttribute('data-continent')).toBe('europe');
+    expect([...compiled.querySelectorAll('.tick')].map((tick) => tick.textContent?.trim())).toEqual([
+      '1914 CE',
+      '1915 CE',
+      '1917 CE',
+      '1918 CE',
+    ]);
   });
 
   it('should attach a tooltip to each timeline marker', () => {
@@ -124,5 +130,8 @@ describe('ContinentTimeline', () => {
     expect(firstLeft).toBeLessThan(secondLeft);
     expect(markers[0]?.style.getPropertyValue('--lane')).toBe('0');
     expect(markers[1]?.style.getPropertyValue('--lane')).toBe('0');
+    expect([...compiled.querySelectorAll('.tick')].map((tick) => tick.textContent?.trim())).toEqual([
+      '1914 CE',
+    ]);
   });
 });

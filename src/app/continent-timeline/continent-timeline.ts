@@ -1,11 +1,18 @@
 import { Component, computed, input, output, signal } from '@angular/core';
-import { assignTimelineLanes, eventTimelinePercent } from '../event-date';
+import { assignTimelineLanes, eventTimelinePercent, timelineTickYears } from '../event-date';
 import { ContinentHistory, HistoryEvent } from '../models/history.models';
 
 interface TimelineMarker {
   event: HistoryEvent;
   left: number;
   lane: number;
+}
+
+interface TimelineTick {
+  year: number;
+  label: string;
+  left: number;
+  align: 'start' | 'middle' | 'end';
 }
 
 @Component({
@@ -17,18 +24,11 @@ export class ContinentTimeline {
   readonly continent = input.required<ContinentHistory>();
   readonly startYear = input.required<number>();
   readonly endYear = input.required<number>();
-  readonly startOpen = input(false);
-  readonly endOpen = input(false);
   readonly selectedRank = input<number | null>(null);
   readonly eventSelected = output<HistoryEvent>();
   readonly titleSelected = output<string>();
 
-  protected readonly startLabel = computed(() =>
-    this.startOpen() ? 'Open' : this.formatYear(this.startYear()),
-  );
-  protected readonly endLabel = computed(() =>
-    this.endOpen() ? 'Open' : this.formatYear(this.endYear()),
-  );
+  protected readonly ticks = computed(() => this.buildTicks());
   protected readonly markers = computed(() => this.buildMarkers());
   protected readonly laneCount = computed(() =>
     Math.max(1, ...this.markers().map((marker) => marker.lane + 1)),
@@ -48,6 +48,19 @@ export class ContinentTimeline {
     if (this.dismissedTooltipRank() === rank) {
       this.dismissedTooltipRank.set(null);
     }
+  }
+
+  private buildTicks(): TimelineTick[] {
+    const startYear = this.startYear();
+    const endYear = this.endYear();
+    const years = timelineTickYears(startYear, endYear);
+
+    return years.map((year, index) => ({
+      year,
+      label: this.formatYear(year),
+      left: years.length === 1 ? 0 : (index / (years.length - 1)) * 100,
+      align: index === 0 ? 'start' : index === years.length - 1 ? 'end' : 'middle',
+    }));
   }
 
   private buildMarkers(): TimelineMarker[] {

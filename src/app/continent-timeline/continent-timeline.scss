@@ -51,7 +51,7 @@ h3 {
 }
 
 header span,
-.bound,
+.tick,
 .tooltip-meta {
   color: var(--ink-muted);
   font-size: 0.82rem;
@@ -77,17 +77,40 @@ header span,
   );
 }
 
-.bound {
+.tick {
   position: absolute;
   bottom: 0;
   font-size: 0.72rem;
+  white-space: nowrap;
 }
 
-.bound.start {
+.tick.start {
+  transform: none;
+}
+
+.tick.middle {
+  transform: translateX(-50%);
+}
+
+.tick.end {
+  transform: translateX(-100%);
+}
+
+.tick-mark {
+  position: absolute;
   left: 0;
+  bottom: 0.95rem;
+  width: 1px;
+  height: 0.38rem;
+  background: var(--continent, var(--ink-soft));
 }
 
-.bound.end {
+.tick.middle .tick-mark {
+  left: 50%;
+}
+
+.tick.end .tick-mark {
+  left: auto;
   right: 0;
 }
 

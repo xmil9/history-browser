@@ -144,8 +144,8 @@ describe('App', () => {
 
     expect(compiled.textContent).toContain('All years');
     expect(compiled.textContent).toContain('Leading events related to aviation');
-    expect(compiled.querySelector('.bound.start')?.textContent).toContain('Open');
-    expect(compiled.querySelector('.bound.end')?.textContent).toContain('Open');
+    expect(compiled.querySelector('.tick.start')?.textContent).toContain('1914 CE');
+    expect(compiled.querySelectorAll('.tick').length).toBe(1);
   });
 
   it('should reject a search with no years and no topic', async () => {
