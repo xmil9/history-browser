@@ -34,6 +34,15 @@ const sampleResponse: HistorySearchResponse = {
   ],
 };
 
+function fillPeriod(compiled: HTMLElement): void {
+  const startInput = compiled.querySelector('input[name="startYear"]') as HTMLInputElement;
+  const endInput = compiled.querySelector('input[name="endYear"]') as HTMLInputElement;
+  startInput.value = '1914';
+  startInput.dispatchEvent(new Event('input'));
+  endInput.value = '1918';
+  endInput.dispatchEvent(new Event('input'));
+}
+
 describe('App', () => {
   let httpMock: HttpTestingController;
 
@@ -79,9 +88,24 @@ describe('App', () => {
     expect(fields.indexOf('event-count')).toBeLessThan(fields.indexOf('search-submit'));
   });
 
+  it('should start with blank optional year fields', async () => {
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+
+    const startInput = compiled.querySelector('input[name="startYear"]') as HTMLInputElement;
+    const endInput = compiled.querySelector('input[name="endYear"]') as HTMLInputElement;
+    expect(startInput.value).toBe('');
+    expect(endInput.value).toBe('');
+    expect(startInput.placeholder).toBe('Optional');
+    expect(endInput.placeholder).toBe('Optional');
+  });
+
   it('should let the user choose how many events to gather, up to 50', async () => {
     const fixture = TestBed.createComponent(App);
     const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    fillPeriod(compiled);
     await fixture.whenStable();
 
     const input = compiled.querySelector('input[name="eventCount"]') as HTMLInputElement;
@@ -117,11 +141,9 @@ describe('App', () => {
     const topicInput = compiled.querySelector('input[name="topic"]') as HTMLInputElement;
     expect(startInput.required).toBe(false);
     expect(endInput.required).toBe(false);
+    expect(startInput.value).toBe('');
+    expect(endInput.value).toBe('');
 
-    startInput.value = '';
-    startInput.dispatchEvent(new Event('input'));
-    endInput.value = '';
-    endInput.dispatchEvent(new Event('input'));
     topicInput.value = 'aviation';
     topicInput.dispatchEvent(new Event('input'));
     await fixture.whenStable();
@@ -155,11 +177,8 @@ describe('App', () => {
 
     const startInput = compiled.querySelector('input[name="startYear"]') as HTMLInputElement;
     const endInput = compiled.querySelector('input[name="endYear"]') as HTMLInputElement;
-    startInput.value = '';
-    startInput.dispatchEvent(new Event('input'));
-    endInput.value = '';
-    endInput.dispatchEvent(new Event('input'));
-    await fixture.whenStable();
+    expect(startInput.value).toBe('');
+    expect(endInput.value).toBe('');
 
     compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
@@ -179,6 +198,7 @@ describe('App', () => {
     expect(input).toBeTruthy();
     expect(input.value).toBe('');
 
+    fillPeriod(compiled);
     input.value = 'aviation';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
@@ -199,6 +219,7 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
 
+    fillPeriod(compiled);
     const input = compiled.querySelector('input[name="eventCount"]') as HTMLInputElement;
     input.value = '51';
     input.dispatchEvent(new Event('input'));
@@ -216,6 +237,8 @@ describe('App', () => {
   it('should show a loading indicator and clear previous results while gathering events', async () => {
     const fixture = TestBed.createComponent(App);
     const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    fillPeriod(compiled);
     await fixture.whenStable();
 
     compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
@@ -246,6 +269,8 @@ describe('App', () => {
   it('should show month and day when available and sort the list by full date', async () => {
     const fixture = TestBed.createComponent(App);
     const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    fillPeriod(compiled);
     await fixture.whenStable();
 
     compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
@@ -319,6 +344,8 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const compiled = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
+    fillPeriod(compiled);
+    await fixture.whenStable();
 
     compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
@@ -334,6 +361,8 @@ describe('App', () => {
   it('should keep the page still when an event is selected on the map', async () => {
     const fixture = TestBed.createComponent(App);
     const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    fillPeriod(compiled);
     await fixture.whenStable();
 
     compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
@@ -363,6 +392,8 @@ describe('App', () => {
   it('should open the map overlay only when the event is chosen on the map', async () => {
     const fixture = TestBed.createComponent(App);
     const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    fillPeriod(compiled);
     await fixture.whenStable();
 
     compiled.querySelector('form')?.dispatchEvent(new Event('submit'));

@@ -24,9 +24,9 @@ import { HistoryService } from './services/history.service';
 export class App {
   private readonly historyService = inject(HistoryService);
 
-  protected readonly startYear = signal<number | null>(1914);
+  protected readonly startYear = signal<number | null>(null);
   protected readonly startEra = signal<Era>('CE');
-  protected readonly endYear = signal<number | null>(1918);
+  protected readonly endYear = signal<number | null>(null);
   protected readonly endEra = signal<Era>('CE');
   protected readonly eventCount = signal(DEFAULT_EVENT_COUNT);
   protected readonly topic = signal('');
