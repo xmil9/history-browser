@@ -43,6 +43,7 @@ const DEFAULT_COLOR = '#3d4760';
 export class EventMap implements OnDestroy {
   readonly events = input<MapHistoryEvent[]>([]);
   readonly selectedKey = input<string | null>(null);
+  readonly popupKey = input<string | null>(null);
   readonly eventSelected = output<MapHistoryEvent>();
 
   private readonly mapContainer = viewChild.required<ElementRef<HTMLDivElement>>('mapContainer');
@@ -55,12 +56,14 @@ export class EventMap implements OnDestroy {
   private readonly markers = new Map<string, L.CircleMarker>();
   private lastEventSignature = '';
   private lastSelectedKey: string | null = null;
+  private lastPopupKey: string | null = null;
 
   constructor() {
     afterNextRender(() => this.initMap());
     effect(() => {
       this.events();
       this.selectedKey();
+      this.popupKey();
       this.syncMap();
     });
   }
@@ -116,10 +119,12 @@ export class EventMap implements OnDestroy {
     this.drawMarkers(eventsChanged);
 
     const selectedKey = this.selectedKey();
-    if (!eventsChanged && selectedKey !== this.lastSelectedKey) {
+    const popupKey = this.popupKey();
+    if (!eventsChanged && (selectedKey !== this.lastSelectedKey || popupKey !== this.lastPopupKey)) {
       this.focusSelected();
     }
     this.lastSelectedKey = selectedKey;
+    this.lastPopupKey = popupKey;
   }
 
   private drawMarkers(fitBounds: boolean): void {
@@ -159,7 +164,7 @@ export class EventMap implements OnDestroy {
     if (fitBounds) {
       this.fitToMarkers(plotted);
     }
-    this.openSelectedPopup();
+    this.syncPopup();
   }
 
   private fitToMarkers(plotted: PlottedEvent[]): void {
@@ -194,16 +199,16 @@ export class EventMap implements OnDestroy {
 
     marker.bringToFront();
     this.map.panTo(marker.getLatLng());
-    marker.openPopup();
+    this.syncPopup();
   }
 
-  private openSelectedPopup(): void {
-    const selectedKey = this.selectedKey();
-    if (!selectedKey) {
+  private syncPopup(): void {
+    const popupKey = this.popupKey();
+    if (!popupKey) {
       this.map?.closePopup();
       return;
     }
-    this.markers.get(selectedKey)?.openPopup();
+    this.markers.get(popupKey)?.openPopup();
   }
 
   private plottableEvents(): PlottedEvent[] {

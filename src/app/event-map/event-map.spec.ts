@@ -67,4 +67,23 @@ describe('EventMap', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('2 of 3 events have map coordinates');
   });
+
+  it('should highlight a selected event without opening its overlay', async () => {
+    fixture.componentRef.setInput('selectedKey', 'europe:1');
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.leaflet-popup')).toBeNull();
+  });
+
+  it('should show the overlay only when the popup key matches the selected event', async () => {
+    fixture.componentRef.setInput('selectedKey', 'europe:1');
+    fixture.componentRef.setInput('popupKey', 'europe:1');
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.leaflet-popup-content')?.textContent).toContain(
+      'Assassination of Archduke Franz Ferdinand',
+    );
+  });
 });

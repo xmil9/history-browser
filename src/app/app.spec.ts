@@ -359,4 +359,33 @@ describe('App', () => {
     expect(scrollIntoView).not.toHaveBeenCalled();
     scrollIntoView.mockRestore();
   });
+
+  it('should open the map overlay only when the event is chosen on the map', async () => {
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+
+    compiled.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    httpMock.expectOne('/api/events').flush(sampleResponse);
+    await fixture.whenStable();
+
+    (compiled.querySelector('.event-item') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    const map = fixture.debugElement.query(By.directive(EventMap)).componentInstance as EventMap;
+    expect(map.selectedKey()).toBe('europe:1');
+    expect(map.popupKey()).toBeNull();
+    expect(compiled.querySelector('.leaflet-popup')).toBeNull();
+
+    map.eventSelected.emit({
+      ...sampleResponse.continents[0].events[0],
+      continentId: 'europe',
+      continentName: 'Europe',
+    });
+    await fixture.whenStable();
+
+    expect(map.popupKey()).toBe('europe:1');
+  });
 });

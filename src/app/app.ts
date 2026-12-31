@@ -38,6 +38,7 @@ export class App {
   protected readonly result = signal<HistorySearchResponse | null>(null);
   protected readonly listFilter = signal('all');
   protected readonly selectedEventKey = signal<string | null>(null);
+  protected readonly mapPopupKey = signal<string | null>(null);
   protected readonly allEvents = computed(() => {
     const data = this.result();
     if (!data) {
@@ -117,12 +118,14 @@ export class App {
     this.result.set(null);
     this.listFilter.set('all');
     this.selectedEventKey.set(null);
+    this.mapPopupKey.set(null);
 
     this.historyService.search(startYear, endYear, eventCount, topic).subscribe({
       next: (response) => {
         this.result.set(this.sortChronologically(response));
         this.listFilter.set('all');
         this.selectedEventKey.set(null);
+        this.mapPopupKey.set(null);
         this.loading.set(false);
       },
       error: (err: unknown) => {
@@ -150,7 +153,7 @@ export class App {
   }
 
   protected selectTimelineEvent(continentId: string, event: HistoryEvent): void {
-    this.selectEvent(continentId, event.rank);
+    this.selectEvent(continentId, event.rank, false);
     if (this.listFilter() !== 'all' && this.listFilter() !== continentId) {
       this.listFilter.set('all');
     }
@@ -158,19 +161,21 @@ export class App {
   }
 
   protected selectListEvent(continentId: string, rank: number): void {
-    this.selectEvent(continentId, rank);
+    this.selectEvent(continentId, rank, false);
     this.revealSelection('timeline');
   }
 
   protected selectMapEvent(event: MapHistoryEvent): void {
-    this.selectEvent(event.continentId, event.rank);
+    this.selectEvent(event.continentId, event.rank, true);
     if (this.listFilter() !== 'all' && this.listFilter() !== event.continentId) {
       this.listFilter.set('all');
     }
   }
 
-  private selectEvent(continentId: string, rank: number): void {
-    this.selectedEventKey.set(this.eventKey(continentId, rank));
+  private selectEvent(continentId: string, rank: number, showMapPopup: boolean): void {
+    const key = this.eventKey(continentId, rank);
+    this.selectedEventKey.set(key);
+    this.mapPopupKey.set(showMapPopup ? key : null);
   }
 
   private revealSelection(target: 'list' | 'timeline'): void {
