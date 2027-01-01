@@ -57,6 +57,7 @@ export class EventMap implements OnDestroy {
   private lastEventSignature = '';
   private lastSelectedKey: string | null = null;
   private lastPopupKey: string | null = null;
+  private resizeObserver: ResizeObserver | null = null;
 
   constructor() {
     afterNextRender(() => this.initMap());
@@ -69,6 +70,8 @@ export class EventMap implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     this.clearMarkers();
     this.map?.remove();
     this.map = null;
@@ -101,6 +104,18 @@ export class EventMap implements OnDestroy {
     this.map.on('zoomend', () => this.drawMarkers(false));
     this.syncMap();
     requestAnimationFrame(() => this.map?.invalidateSize());
+    this.watchMapSize(container);
+  }
+
+  private watchMapSize(container: HTMLDivElement): void {
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    this.resizeObserver = new ResizeObserver(() => {
+      this.map?.invalidateSize();
+    });
+    this.resizeObserver.observe(container);
   }
 
   private syncMap(): void {

@@ -355,6 +355,11 @@ describe('App', () => {
 
     expect(compiled.querySelector('.event-map')).toBeTruthy();
     expect(compiled.querySelector('.event-map-canvas')).toBeTruthy();
+    expect(compiled.querySelector('.event-map-header h3')?.textContent).toContain('Map');
+    expect(compiled.querySelector('.event-map h3')).toBeNull();
+    expect(compiled.querySelector('.timelines-header h3')?.textContent).toContain('Timelines');
+    expect(compiled.querySelector('.event-list-header h3')?.textContent).toContain('Events');
+    expect(compiled.querySelector('.event-list h3')).toBeNull();
     expect(compiled.textContent).toContain('1 event');
   });
 

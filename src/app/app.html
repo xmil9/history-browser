@@ -134,6 +134,9 @@
 
       <div class="results-layout">
         <div class="continent-grid">
+          <div class="timelines-header">
+            <h3>Timelines</h3>
+          </div>
           @for (continent of data.continents; track continent.id) {
             <app-continent-timeline
               [continent]="continent"
@@ -147,33 +150,35 @@
           }
         </div>
 
-        <aside class="panel event-list" aria-label="All events in chronological order">
+        <div class="event-list-column">
           <div class="event-list-header">
-            <h3>All events</h3>
+            <h3>Events</h3>
           </div>
-          <ol>
-            @for (event of visibleEvents(); track event.continentId + '-' + event.year + '-' + event.month + '-' + event.day + '-' + event.title) {
-              <li>
-                <button
-                  type="button"
-                  class="event-item"
-                  [attr.data-continent]="event.continentId"
-                  [class.selected]="selectedEventKey() === eventKey(event.continentId, event.rank)"
-                  [attr.aria-pressed]="selectedEventKey() === eventKey(event.continentId, event.rank)"
-                  (click)="selectListEvent(event.continentId, event.rank)"
-                >
-                  <div class="event-meta">
-                    <span>{{ event.yearLabel }}</span>
-                    <span class="continent-label">{{ event.continentName }}</span>
-                    <span>{{ event.location }}</span>
-                  </div>
-                  <strong>{{ event.title }}</strong>
-                  <p>{{ event.summary }}</p>
-                </button>
-              </li>
-            }
-          </ol>
-        </aside>
+          <aside class="panel event-list" aria-label="Events in chronological order">
+            <ol>
+              @for (event of visibleEvents(); track event.continentId + '-' + event.year + '-' + event.month + '-' + event.day + '-' + event.title) {
+                <li>
+                  <button
+                    type="button"
+                    class="event-item"
+                    [attr.data-continent]="event.continentId"
+                    [class.selected]="selectedEventKey() === eventKey(event.continentId, event.rank)"
+                    [attr.aria-pressed]="selectedEventKey() === eventKey(event.continentId, event.rank)"
+                    (click)="selectListEvent(event.continentId, event.rank)"
+                  >
+                    <div class="event-meta">
+                      <span>{{ event.yearLabel }}</span>
+                      <span class="continent-label">{{ event.continentName }}</span>
+                      <span>{{ event.location }}</span>
+                    </div>
+                    <strong>{{ event.title }}</strong>
+                    <p>{{ event.summary }}</p>
+                  </button>
+                </li>
+              }
+            </ol>
+          </aside>
+        </div>
       </div>
     </section>
   }
