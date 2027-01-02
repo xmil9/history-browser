@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="History Browser">
+  <rect width="32" height="32" rx="6" fill="#283044"/>
+  <rect x="4.5" y="5.5" width="23" height="16" rx="2.2" fill="#f4f7fb"/>
+  <path fill="#1d2434" d="M9.4 8.4h3.1v5h7V8.4h3.1v10.2h-3.1v-4.1h-7v4.1H9.4z"/>
+  <rect x="14.1" y="21.5" width="3.8" height="2.8" fill="#f4f7fb"/>
+  <rect x="9.6" y="24.1" width="12.8" height="2.4" rx="1.2" fill="#f4f7fb"/>
+</svg>
