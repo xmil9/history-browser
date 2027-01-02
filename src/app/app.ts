@@ -189,9 +189,16 @@ export class App {
           return;
         }
         const rect = element.getBoundingClientRect();
-        const visible = rect.top >= 0 && rect.bottom <= window.innerHeight;
+        const list = target === 'list' ? document.querySelector('.event-list') : null;
+        const bounds = list instanceof HTMLElement ? list.getBoundingClientRect() : null;
+        const visible = bounds
+          ? rect.top >= bounds.top && rect.bottom <= bounds.bottom
+          : rect.top >= 0 && rect.bottom <= window.innerHeight;
         if (!visible) {
-          element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          element.scrollIntoView({
+            block: target === 'list' ? 'nearest' : 'center',
+            behavior: 'smooth',
+          });
         }
       });
     });

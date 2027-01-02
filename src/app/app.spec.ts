@@ -360,6 +360,9 @@ describe('App', () => {
     expect(compiled.querySelector('.timelines-header h3')?.textContent).toContain('Timelines');
     expect(compiled.querySelector('.event-list-header h3')?.textContent).toContain('Events');
     expect(compiled.querySelector('.event-list h3')).toBeNull();
+    expect(getComputedStyle(compiled.querySelector('.event-list') as HTMLElement).overflow).toBe(
+      'auto',
+    );
     expect(compiled.textContent).toContain('1 event');
   });
 

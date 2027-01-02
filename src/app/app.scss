@@ -206,7 +206,7 @@ button:disabled {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .continent-grid {
@@ -235,10 +235,16 @@ button:disabled {
 
 .event-list-column {
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 0.4rem;
+  height: 0;
+  min-height: 100%;
+  overflow: hidden;
 }
 
 .event-list {
+  min-height: 0;
+  overflow: auto;
   padding: 0.85rem 1rem 1rem;
 }
 
@@ -315,6 +321,16 @@ button:disabled {
 
   .continent-grid {
     position: static;
+  }
+
+  .event-list-column {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .event-list {
+    max-height: min(36rem, 70vh);
   }
 }
 
